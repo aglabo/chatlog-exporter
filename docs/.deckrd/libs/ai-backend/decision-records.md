@@ -1682,7 +1682,7 @@ DR-31 の構造化出力の準拠確認はサーバ既定の温度で行われ�
 
 **Context**: `run-ai.ts` の `_buildCommand` は codex に `--append-system-prompt <system>` を渡していましたが、
 `codex exec`（codex-cli 0.160.0）にこのオプションは無く、clap が `unexpected argument` で exit 2 を返します。
-#233 以来 codex 経路は必ず失敗しており、T-LIB-AI-RA-03 / 05 がその誤った引数列を期待値として固定していたため、
+\#233 以来 codex 経路は必ず失敗しており、T-LIB-AI-RA-03 / 05 がその誤った引数列を期待値として固定していたため、
 テストは緑のままでした。`codex exec` には system prompt 専用のフラグがありません。
 `-c developer_instructions=<TOML 値>` は設定キーとして存在しますが、値が TOML として解釈されるため引用が必要です。
 
