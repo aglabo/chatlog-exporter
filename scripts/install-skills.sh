@@ -17,7 +17,7 @@ readonly LINK_TARGET="../skills"
 ##
 # @description Print usage to stdout
 usage() {
-  cat <<'EOF'
+  cat << 'EOF'
 Usage: bash scripts/install-skills.sh [--force] [--help]
 
 Registers the project skills at .claude/skills so Claude Code can discover them.
@@ -43,7 +43,7 @@ resolve_repo_root() {
 # @return 1 Otherwise
 is_correct_symlink() {
   local dest="$1"
-  [[ -L "$dest" ]] || return 1
+  [[ -L $dest ]] || return 1
   [[ "$(readlink "$dest")" == "$LINK_TARGET" ]]
 }
 
@@ -64,7 +64,7 @@ remove_destination() {
 install_symlink() {
   local dest="$1" force="$2"
 
-  if [[ -z "$force" ]] && is_correct_symlink "$dest"; then
+  if [[ -z $force ]] && is_correct_symlink "$dest"; then
     echo "Skills are already linked at $dest"
     return 0
   fi
@@ -72,9 +72,9 @@ install_symlink() {
   remove_destination "$dest"
   # nativestrict makes ln fail loudly instead of silently copying on Windows.
   # Passing the parent directory lets ln name the link after LINK_TARGET's basename.
-  MSYS=winsymlinks:nativestrict ln -s "$LINK_TARGET" "$(dirname "$dest")" 2>/dev/null || true
+  MSYS=winsymlinks:nativestrict ln -s "$LINK_TARGET" "$(dirname "$dest")" 2> /dev/null || true
 
-  if [[ ! -L "$dest" ]]; then
+  if [[ ! -L $dest ]]; then
     remove_destination "$dest"
     echo "Error: could not create a symbolic link at $dest" >&2
     echo "Enable Windows Developer Mode." >&2
@@ -98,20 +98,20 @@ parse_args() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-    --force) force=true ;;
-    --help)
-      echo "help"
-      return 0
-      ;;
-    *)
-      echo "Error: unknown option: $1" >&2
-      return 1
-      ;;
+      --force) force=true ;;
+      --help)
+        echo "help"
+        return 0
+        ;;
+      *)
+        echo "Error: unknown option: $1" >&2
+        return 1
+        ;;
     esac
     shift
   done
 
-  if [[ "$force" == "true" ]]; then
+  if [[ $force == "true" ]]; then
     echo "force"
   else
     echo ""
@@ -132,7 +132,7 @@ run_install() {
   local dest="${claude_dir}/${link_name}"
   local src="${base}/${link_name}"
 
-  if [[ ! -d "$src" ]]; then
+  if [[ ! -d $src ]]; then
     echo "Error: skills directory not found: $src" >&2
     return 1
   fi
@@ -141,7 +141,7 @@ run_install() {
 
   install_symlink "$dest" "$force"
 
-  if [[ ! -d "$dest" ]]; then
+  if [[ ! -d $dest ]]; then
     echo "Error: install finished but $dest does not resolve to a directory" >&2
     return 1
   fi
@@ -159,7 +159,7 @@ main() {
     return 1
   fi
 
-  if [[ "$force" == "help" ]]; then
+  if [[ $force == "help" ]]; then
     usage
     return 0
   fi
@@ -170,6 +170,6 @@ main() {
 }
 
 # Only run when executed directly, so tests can source this file for its functions.
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
   main "$@"
 fi

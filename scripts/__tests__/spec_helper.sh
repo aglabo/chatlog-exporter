@@ -22,8 +22,8 @@ make_fixture_repo() {
   local repo
   repo="$(mktemp -d)"
   mkdir -p "${repo}/skills/export-chatlogs" "${repo}/skills/filter-chatlogs" "${repo}/.claude"
-  echo '# export' >"${repo}/skills/export-chatlogs/SKILL.md"
-  echo '# filter' >"${repo}/skills/filter-chatlogs/SKILL.md"
+  echo '# export' > "${repo}/skills/export-chatlogs/SKILL.md"
+  echo '# filter' > "${repo}/skills/filter-chatlogs/SKILL.md"
   git -C "$repo" init -q
   echo "$repo"
 }
@@ -45,7 +45,7 @@ make_fixture_runner_repo() {
   local repo
   repo="$(mktemp -d)"
   mkdir -p "${repo}/runners"
-  cat >"${repo}/runners/wrapper.sh" <<EOF
+  cat > "${repo}/runners/wrapper.sh" << EOF
 #!/usr/bin/env bash
 set -euo pipefail
 . "${checkout_root}/runners/libs/init-vars.lib.sh"
@@ -76,12 +76,12 @@ make_fixture_source_repo() {
     "${repo}/skills/_cle-libs/libs/file-io" \
     "${repo}/skills/_cle-libs/__tests__/unit" \
     "${repo}/skills/_cle-libs/libs/__tests__/helpers/__tests__"
-  echo 'agent: claude' >"${repo}/.config/chatlog-exporter/config.yaml"
-  echo 'develop' >"${repo}/.config/chatlog-exporter/dics/category.dic"
-  echo '{"tasks":{}}' >"${repo}/deno.jsonc"
-  echo 'export const noop = 0;' >"${repo}/skills/_cle-libs/libs/file-io/path-utils.ts"
-  echo 'export {};' >"${repo}/skills/_cle-libs/__tests__/unit/noop.unit.spec.ts"
-  echo 'export {};' >"${repo}/skills/_cle-libs/libs/__tests__/helpers/__tests__/deep.ts"
+  echo 'agent: claude' > "${repo}/.config/chatlog-exporter/config.yaml"
+  echo 'develop' > "${repo}/.config/chatlog-exporter/dics/category.dic"
+  echo '{"tasks":{}}' > "${repo}/deno.jsonc"
+  echo 'export const noop = 0;' > "${repo}/skills/_cle-libs/libs/file-io/path-utils.ts"
+  echo 'export {};' > "${repo}/skills/_cle-libs/__tests__/unit/noop.unit.spec.ts"
+  echo 'export {};' > "${repo}/skills/_cle-libs/libs/__tests__/helpers/__tests__/deep.ts"
   git -C "$repo" init -q
   echo "$repo"
 }
@@ -127,10 +127,10 @@ make_fixture_skill_dir() {
   local skill_dir
   skill_dir="$(mktemp -d)"
   mkdir -p "${skill_dir}/assets/.config/chatlog-exporter/dics" "${skill_dir}/assets/_cle-libs/libs"
-  echo 'agent: claude' >"${skill_dir}/assets/.config/chatlog-exporter/config.yaml"
-  echo 'develop' >"${skill_dir}/assets/.config/chatlog-exporter/dics/category.dic"
-  echo '{"tasks":{}}' >"${skill_dir}/assets/deno.jsonc"
-  echo 'export {};' >"${skill_dir}/assets/_cle-libs/libs/noop.ts"
+  echo 'agent: claude' > "${skill_dir}/assets/.config/chatlog-exporter/config.yaml"
+  echo 'develop' > "${skill_dir}/assets/.config/chatlog-exporter/dics/category.dic"
+  echo '{"tasks":{}}' > "${skill_dir}/assets/deno.jsonc"
+  echo 'export {};' > "${skill_dir}/assets/_cle-libs/libs/noop.ts"
   echo "$skill_dir"
 }
 
@@ -159,15 +159,15 @@ make_fixture_symlinked_repo() {
   # 共有ライブラリの実体。__tests__ は配布物には含まれないため、
   # 破壊的な展開が起きるとこのファイルが失われる。
   mkdir -p "${repo}/skills/_cle-libs/libs" "${repo}/skills/_cle-libs/__tests__"
-  echo 'export {};' >"${repo}/skills/_cle-libs/libs/noop.ts"
-  echo '# keep' >"${repo}/skills/_cle-libs/__tests__/keep.md"
+  echo 'export {};' > "${repo}/skills/_cle-libs/libs/noop.ts"
+  echo '# keep' > "${repo}/skills/_cle-libs/__tests__/keep.md"
 
   # 配布物としてのスキルディレクトリ（__tests__ を持たない）。
   mkdir -p "${skill}/assets/.config/chatlog-exporter/dics" "${skill}/assets/_cle-libs/libs"
-  echo 'agent: claude' >"${skill}/assets/.config/chatlog-exporter/config.yaml"
-  echo 'develop' >"${skill}/assets/.config/chatlog-exporter/dics/category.dic"
-  echo '{"tasks":{}}' >"${skill}/assets/deno.jsonc"
-  echo 'export {};' >"${skill}/assets/_cle-libs/libs/noop.ts"
+  echo 'agent: claude' > "${skill}/assets/.config/chatlog-exporter/config.yaml"
+  echo 'develop' > "${skill}/assets/.config/chatlog-exporter/dics/category.dic"
+  echo '{"tasks":{}}' > "${skill}/assets/deno.jsonc"
+  echo 'export {};' > "${skill}/assets/_cle-libs/libs/noop.ts"
 
   mkdir -p "${repo}/.claude"
   (cd "${repo}/.claude" && MSYS=winsymlinks:nativestrict ln -s ../skills skills)
@@ -198,15 +198,15 @@ make_fixture_installed_repo() {
   skill="${repo}/.claude/skills/setup-chatlogs"
 
   mkdir -p "${skill}/assets/.config/chatlog-exporter/dics" "${skill}/assets/_cle-libs/libs" "${skill}/scripts"
-  echo 'agent: claude' >"${skill}/assets/.config/chatlog-exporter/config.yaml"
-  echo 'develop' >"${skill}/assets/.config/chatlog-exporter/dics/category.dic"
-  echo '{"tasks":{}}' >"${skill}/assets/deno.jsonc"
-  echo 'export {};' >"${skill}/assets/_cle-libs/libs/noop.ts"
-  echo '# setup' >"${skill}/SKILL.md"
+  echo 'agent: claude' > "${skill}/assets/.config/chatlog-exporter/config.yaml"
+  echo 'develop' > "${skill}/assets/.config/chatlog-exporter/dics/category.dic"
+  echo '{"tasks":{}}' > "${skill}/assets/deno.jsonc"
+  echo 'export {};' > "${skill}/assets/_cle-libs/libs/noop.ts"
+  echo '# setup' > "${skill}/SKILL.md"
 
   # 兄弟スキル。展開先を取り違えると巻き添えで消える位置に置く。
   mkdir -p "${repo}/.claude/skills/export-chatlogs"
-  echo '# export' >"${repo}/.claude/skills/export-chatlogs/SKILL.md"
+  echo '# export' > "${repo}/.claude/skills/export-chatlogs/SKILL.md"
 
   git -C "$repo" init -q
   echo "$repo"
@@ -232,16 +232,16 @@ make_fixture_user_scope_home() {
   skill="${home}/.claude/skills/setup-chatlogs"
 
   mkdir -p "${skill}/assets/.config/chatlog-exporter/dics" "${skill}/assets/_cle-libs/libs" "${skill}/scripts"
-  echo 'agent: claude' >"${skill}/assets/.config/chatlog-exporter/config.yaml"
-  echo 'develop' >"${skill}/assets/.config/chatlog-exporter/dics/category.dic"
-  echo '{"tasks":{}}' >"${skill}/assets/deno.jsonc"
-  echo 'export {};' >"${skill}/assets/_cle-libs/libs/noop.ts"
-  echo '# setup' >"${skill}/SKILL.md"
+  echo 'agent: claude' > "${skill}/assets/.config/chatlog-exporter/config.yaml"
+  echo 'develop' > "${skill}/assets/.config/chatlog-exporter/dics/category.dic"
+  echo '{"tasks":{}}' > "${skill}/assets/deno.jsonc"
+  echo 'export {};' > "${skill}/assets/_cle-libs/libs/noop.ts"
+  echo '# setup' > "${skill}/SKILL.md"
 
   # 兄弟スキル。この import が解決する位置が _cle-libs の正しい展開先である。
   mkdir -p "${home}/.claude/skills/export-chatlogs/scripts"
-  echo '# export' >"${home}/.claude/skills/export-chatlogs/SKILL.md"
-  echo "import '../../_cle-libs/libs/noop.ts';" >"${home}/.claude/skills/export-chatlogs/scripts/export-chatlogs.ts"
+  echo '# export' > "${home}/.claude/skills/export-chatlogs/SKILL.md"
+  echo "import '../../_cle-libs/libs/noop.ts';" > "${home}/.claude/skills/export-chatlogs/scripts/export-chatlogs.ts"
 
   echo "$home"
 }
@@ -269,15 +269,15 @@ make_fixture_source_checkout() {
 
   # 共有ライブラリの実体。__tests__ は配布物には含まれない。
   mkdir -p "${repo}/skills/_cle-libs/libs" "${repo}/skills/_cle-libs/__tests__"
-  echo 'export {};' >"${repo}/skills/_cle-libs/libs/noop.ts"
-  echo '# keep' >"${repo}/skills/_cle-libs/__tests__/keep.md"
+  echo 'export {};' > "${repo}/skills/_cle-libs/libs/noop.ts"
+  echo '# keep' > "${repo}/skills/_cle-libs/__tests__/keep.md"
 
   # 配布物としてのスキルディレクトリ（__tests__ を持たない）。
   mkdir -p "${skill}/assets/.config/chatlog-exporter/dics" "${skill}/assets/_cle-libs/libs"
-  echo 'agent: claude' >"${skill}/assets/.config/chatlog-exporter/config.yaml"
-  echo 'develop' >"${skill}/assets/.config/chatlog-exporter/dics/category.dic"
-  echo '{"tasks":{}}' >"${skill}/assets/deno.jsonc"
-  echo 'export {};' >"${skill}/assets/_cle-libs/libs/noop.ts"
+  echo 'agent: claude' > "${skill}/assets/.config/chatlog-exporter/config.yaml"
+  echo 'develop' > "${skill}/assets/.config/chatlog-exporter/dics/category.dic"
+  echo '{"tasks":{}}' > "${skill}/assets/deno.jsonc"
+  echo 'export {};' > "${skill}/assets/_cle-libs/libs/noop.ts"
 
   git -C "$repo" init -q
   echo "$repo"
@@ -308,8 +308,8 @@ supports_symlinks() {
   probe="$(mktemp -d)"
   mkdir "${probe}/target"
   link="${probe}/link"
-  MSYS=winsymlinks:nativestrict ln -s ./target "$link" 2>/dev/null || true
-  if [[ -L "$link" ]]; then
+  MSYS=winsymlinks:nativestrict ln -s ./target "$link" 2> /dev/null || true
+  if [[ -L $link ]]; then
     rm -rf "$probe"
     return 0
   fi
