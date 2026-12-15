@@ -19,9 +19,9 @@
   "scripts": {
     "prepare": "bash ./scripts/setup-dev-env.sh",
     "clean:dist": "rimraf dist",
-    "sync:skill-assets": "bash ./scripts/sync-skill-assets.sh ",
-    "check:skill-assets": "bash ./scripts/sync-skill-assets.sh --check",
-    "check:skill-assets:head": "bash ./scripts/sync-skill-assets.sh --check-head",
+    "scan:secrets": "concurrently --raw --group \"bash runners/run-betterleaks.sh\" \"secretlint\"",
+    "check:dprint": "dprint check --list-different",
+    "check:dprint:diff": "dprint check",
     "format:dprint": "dprint fmt",
     "lint:sh": "cross-env MSYS=NOGLOB bash runners/run-shellcheck.sh ",
     "test:sh": "bash runners/run-shellspec.sh ",
