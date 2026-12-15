@@ -118,11 +118,20 @@
 !skills/**/*.ts
 
 
-
 # Documentation site: aglabo.github.io
 !aglabo.github.io/
 !aglabo.github.io/**/
 
+
+#   mutation testing artifacts (REQ-C-005)
+#   must stay after the allowlist re-includes (!/scripts/**/*.ts)
+**/*.mutation-*.ts
+**/*.mutation-*.tsx
+**/deno.mutation-*.json
+
+## Re-allow rules (must stay after the deny rules)
+# deno lockfile (otherwise denied by **/*.lock)
+!/deno.lock
 
 ## ---------------------------------------------------------------
 ##   Allow settings/ignore
@@ -190,5 +199,7 @@ thumbs.db
 
 # Beads / Dolt files (added by bd init)
 !.beads/
-!.beads/**/SKILL.md
+!.beads/**/
+!.beads/config.yaml
 !.beads/issues.jsonl
+!.beads/**/SKILL.md
