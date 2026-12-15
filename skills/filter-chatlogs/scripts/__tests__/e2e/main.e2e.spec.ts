@@ -295,6 +295,7 @@ describe('main - DISCARD 判定', () => {
             makeClaudeJsonMock(
               JSON.stringify([{
                 file: 'discard.md',
+                grade: 'D',
                 decision: FILTER_DECISIONS.DISCARD,
                 confidence: 0.9,
                 reason: 'trivial',
@@ -362,6 +363,7 @@ describe('main - KEEP 判定', () => {
             makeClaudeJsonMock(
               JSON.stringify([{
                 file: 'keep.md',
+                grade: 'A',
                 decision: FILTER_DECISIONS.KEEP,
                 confidence: 0.9,
                 reason: 'valuable',
@@ -432,6 +434,7 @@ describe('main - model 配線', () => {
             makeClaudeJsonMock(
               JSON.stringify([{
                 file: 'keep.md',
+                grade: 'A',
                 decision: FILTER_DECISIONS.KEEP,
                 confidence: 0.9,
                 reason: 'valuable',
@@ -501,6 +504,7 @@ describe('main - maxBodyChars 配線', () => {
             makeClaudeJsonMock(
               JSON.stringify([{
                 file: 'keep.md',
+                grade: 'A',
                 decision: FILTER_DECISIONS.KEEP,
                 confidence: 0.9,
                 reason: 'valuable',
@@ -636,8 +640,14 @@ describe('main - DISCARD + KEEP 混在', () => {
           commandHandle = installCommandMock(
             makeClaudeJsonMock(
               JSON.stringify([
-                { file: 'discard.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' },
-                { file: 'keep.md', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
+                {
+                  file: 'discard.md',
+                  grade: 'D',
+                  decision: FILTER_DECISIONS.DISCARD,
+                  confidence: 0.9,
+                  reason: 'trivial',
+                },
+                { file: 'keep.md', grade: 'A', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
               ]),
             ),
           );
@@ -709,6 +719,7 @@ describe('main - period 絞り込み', () => {
             makeClaudeJsonMock(
               JSON.stringify([{
                 file: 'march.md',
+                grade: 'D',
                 decision: FILTER_DECISIONS.DISCARD,
                 confidence: 0.9,
                 reason: 'trivial',
@@ -854,6 +865,7 @@ describe('main - confidence 閾値未満', () => {
             makeClaudeJsonMock(
               JSON.stringify([{
                 file: 'low-conf.md',
+                grade: 'D',
                 decision: FILTER_DECISIONS.DISCARD,
                 confidence: 0.69,
                 reason: 'uncertain',
@@ -1033,8 +1045,20 @@ describe('main - period 未指定', () => {
           commandHandle = installCommandMock(
             makeClaudeJsonMock(
               JSON.stringify([
-                { file: 'march.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' },
-                { file: 'april.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' },
+                {
+                  file: 'march.md',
+                  grade: 'D',
+                  decision: FILTER_DECISIONS.DISCARD,
+                  confidence: 0.9,
+                  reason: 'trivial',
+                },
+                {
+                  file: 'april.md',
+                  grade: 'D',
+                  decision: FILTER_DECISIONS.DISCARD,
+                  confidence: 0.9,
+                  reason: 'trivial',
+                },
               ]),
             ),
           );
@@ -1959,6 +1983,7 @@ describe('main - CLI --model 配線', () => {
             makeClaudeJsonMock(
               JSON.stringify([{
                 file: 'keep.md',
+                grade: 'A',
                 decision: FILTER_DECISIONS.KEEP,
                 confidence: 0.9,
                 reason: 'valuable',

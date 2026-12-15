@@ -52,8 +52,8 @@ describe('_SYSTEM_PROMPT', () => {
       });
     }
 
-    it('[Normal] T-FL-SYP-01-03: 判定結果のスキーマ（file / decision / confidence / reason）を提示する', () => {
-      assertMatch(_SYSTEM_PROMPT, /"file".*"decision".*"confidence".*"reason"/s);
+    it('[Normal] T-FL-SYP-01-03: 判定結果のスキーマ（file / grade / reason / decision / confidence の順）を提示する', () => {
+      assertMatch(_SYSTEM_PROMPT, /"file".*"grade".*"reason".*"decision".*"confidence"/s);
     });
   });
 
@@ -72,5 +72,36 @@ describe('_SYSTEM_PROMPT', () => {
         assertStringIncludes(_SYSTEM_PROMPT, term);
       });
     }
+  });
+
+  /** 判定基準が A〜E のランク表として構造化されていることを検証する。 */
+  describe('When: ランク表（A〜E）', () => {
+    for (const grade of ['A', 'B', 'C', 'D', 'E'] as const) {
+      it(`[Normal] T-FL-SYP-04-0${'ABCDE'.indexOf(grade) + 1}: ランク ${grade} の行を表に持つ`, () => {
+        assertMatch(_SYSTEM_PROMPT, new RegExp(`^\\|\\s*${grade}\\s*\\|`, 'm'));
+      });
+    }
+
+    it('[Normal] T-FL-SYP-05-01: A〜C は KEEP、D〜E は DISCARD と対応づける', () => {
+      assertMatch(_SYSTEM_PROMPT, /^\|\s*[ABC]\s*\|.*\|\s*KEEP\s*\|$/m);
+      assertMatch(_SYSTEM_PROMPT, /^\|\s*[DE]\s*\|.*\|\s*DISCARD\s*\|$/m);
+    });
+
+    it('[Normal] T-FL-SYP-05-02: 外部資料の翻訳・解説・調査をランク C（KEEP）の行に含む', () => {
+      assertMatch(_SYSTEM_PROMPT, /^\|\s*C\s*\|.*(translation|summary).*external.*\|\s*KEEP\s*\|$/im);
+    });
+
+    it('[Normal] T-FL-SYP-05-03: 履歴書・キャリア相談をランク C（KEEP）の行に含む', () => {
+      assertMatch(_SYSTEM_PROMPT, /^\|\s*C\s*\|.*(resume|career).*\|\s*KEEP\s*\|$/im);
+    });
+
+    it('[Normal] T-FL-SYP-05-04: 最高ランクを採用し、WHY の欠如だけでは DISCARD にしないと明示する', () => {
+      assertStringIncludes(_SYSTEM_PROMPT, 'highest grade');
+      assertMatch(_SYSTEM_PROMPT, /missing WHY is NOT a reason to DISCARD/);
+    });
+
+    it('[Normal] T-FL-SYP-05-05: reason の先頭にランクを書かせる', () => {
+      assertMatch(_SYSTEM_PROMPT, /"reason".*starts with the grade/is);
+    });
   });
 });
