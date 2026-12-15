@@ -47,6 +47,10 @@
 # allow shell settings
 !**/.shellspec
 
+# allow mise, git attributes
+!**/mise.toml
+!**/.gitattributes
+
 ## Project general directories, configs, scripts
 # config files
 !configs/
@@ -81,7 +85,7 @@
 
 ## AI Agents
 # AI Agents general
-!**/AGENT.md
+!**/AGENTS.md
 !**/CLAUDE*.md
 
 # allowlist details: .claude/.gitignore
@@ -116,6 +120,14 @@
 !skills/**/*.md
 !skills/**/*.sh
 !skills/**/*.ts
+!skills/**/*.dic
+!skills/**/*.txt
+!skills/**/*.jsonl
+
+# chatlog-exporter configs (source tree consumed by scripts/sync-skill-assets.sh)
+!/.config/
+!/.config/chatlog-exporter/
+!/.config/chatlog-exporter/**
 
 
 # Documentation site: aglabo.github.io
