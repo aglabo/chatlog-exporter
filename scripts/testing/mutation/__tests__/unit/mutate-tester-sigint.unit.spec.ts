@@ -195,7 +195,7 @@ const _expectedInterruptedReport = (
     results: [],
     drift: [],
     ...partial,
-    match: { allowed: [], unallowed: [], stale: [] },
+    match: { allowed: [], disallowed: [], stale: [] },
     leftovers: [],
     interrupted: true,
     auditFailures: [],
@@ -495,7 +495,7 @@ describe('main', () => {
         generateMutants: () => [..._generated],
         matchAllowlist: (mutants) => {
           _matched.push([...mutants]);
-          return { allowed: [], unallowed: [], stale: [] };
+          return { allowed: [], disallowed: [], stale: [] };
         },
       });
 
@@ -516,7 +516,7 @@ describe('main', () => {
         reason: 'equivalent',
       };
       const { deps: _deps } = _interruptDuring('runMutants', {
-        matchAllowlist: () => ({ allowed: [], unallowed: [], stale: [_stale] }),
+        matchAllowlist: () => ({ allowed: [], disallowed: [], stale: [_stale] }),
         writeReport: _writeReport,
       });
 

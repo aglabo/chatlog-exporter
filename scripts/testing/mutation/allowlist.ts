@@ -6,8 +6,6 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
-// cspell:words unallowed
-
 import { fromFileUrl, join } from '@std/path';
 import { isAbsolute as isAbsolutePosix } from '@std/path/posix';
 import { isAbsolute as isAbsoluteWindows } from '@std/path/windows';
@@ -390,7 +388,7 @@ const _assertResultsGenerated = (mutants: readonly Mutant[], results: readonly M
  * 照合キーは `file` + 前後の空白を除いた `lineText` + `op` + `before` + `after` + 出現順で、行番号は含めない (DD-01 / DR-04)。
  * 変異体の出現順は生成された全変異体から求める (DD-03)。1 エントリは複数の変異体に一致しうる (DD-02)。
  *
- * - `allowed` / `unallowed`: `status === 'survived'` の判定だけが対象。1 件以上のエントリに一致すれば許容済み
+ * - `allowed` / `disallowed`: `status === 'survived'` の判定だけが対象。1 件以上のエントリに一致すれば許容済み
  * - `stale`: 生成されたどの変異体 (判定の有無・種類を問わない) にも一致しないエントリ (DD-06)
  *
  * 前提: `results` の変異体はすべて `mutants` に含まれる (全属性の値で比較し、参照は問わない)。
@@ -417,7 +415,7 @@ export const matchAllowlist = (
   const _allowedFlags = _survivors.map(_isAllowed);
   return {
     allowed: _survivors.filter((_mutant, index) => _allowedFlags[index]),
-    unallowed: _survivors.filter((_mutant, index) => !_allowedFlags[index]),
+    disallowed: _survivors.filter((_mutant, index) => !_allowedFlags[index]),
     stale: entries.filter((entry) => !_generatedKeys.has(_toMatchKey(entry))),
   };
 };

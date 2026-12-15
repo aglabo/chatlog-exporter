@@ -7,8 +7,6 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
-// cspell:words unallowed
-
 // ─── BDD modules
 import { assertArrayIncludes, assertEquals, assertNotEquals } from '@std/assert';
 import { describe, it } from '@std/testing/bdd';
@@ -22,7 +20,7 @@ import {
   EXIT_CODE_FAILURE,
   EXIT_CODE_INTERRUPTED,
   EXIT_CODE_OK,
-  REPORT_HEADING_UNALLOWED,
+  REPORT_HEADING_DISALLOWED,
 } from '../../constants/mutation.constants.ts';
 // types
 import type { MutationRunReport } from '../../report.ts';
@@ -57,7 +55,7 @@ const _BASE_ENTRY: AllowlistEntry = {
 const _FULL_REPORT_ALLOWED: MutantResult = _makeResult('survived', { file: 'a.ts', line: 5, column: 1 });
 
 /** 全セクション入りの要約で、未許容の survived。並べ替えの経路を通すため位置の降順に置く。 */
-const _FULL_REPORT_UNALLOWED: MutantResult[] = [
+const _FULL_REPORT_DISALLOWED: MutantResult[] = [
   _makeResult('survived', { file: 'b.ts', line: 3, column: 5 }),
   _makeResult('survived', { file: 'a.ts', line: 3, column: 4 }),
 ];
@@ -71,14 +69,14 @@ const _FULL_REPORT: MutationRunReport = _makeReport({
   results: [
     _makeResult('killed', { file: 'b.ts', line: 1, column: 1 }),
     _FULL_REPORT_ALLOWED,
-    ..._FULL_REPORT_UNALLOWED,
+    ..._FULL_REPORT_DISALLOWED,
     _makeResult('timeout', { file: 'b.ts', line: 7 }),
     _makeResult('error', { file: 'b.ts', line: 8 }),
     _makeResult('compile-error', { file: 'b.ts', line: 9 }),
   ],
   match: {
     allowed: [_FULL_REPORT_ALLOWED.mutant],
-    unallowed: _FULL_REPORT_UNALLOWED.map((result) => result.mutant),
+    disallowed: _FULL_REPORT_DISALLOWED.map((result) => result.mutant),
     stale: [_makeEntry()],
   },
   drift: ['a.ts'],
@@ -136,7 +134,7 @@ function _makeReport(overrides: Partial<MutationRunReport> = {}): MutationRunRep
   return {
     generatedCount: _results.length,
     results: _results,
-    match: { allowed: [], unallowed: [], stale: [] },
+    match: { allowed: [], disallowed: [], stale: [] },
     drift: [],
     leftovers: [],
     interrupted: false,
@@ -267,7 +265,7 @@ describe('formatReport', () => {
             _makeResult('error', { line: 7 }),
             _makeResult('compile-error', { line: 8 }),
           ],
-          match: { allowed: [], unallowed: _survived.map((result) => result.mutant), stale: [] },
+          match: { allowed: [], disallowed: _survived.map((result) => result.mutant), stale: [] },
         });
 
         const _lines = _linesOf(formatReport(_summary));
@@ -287,7 +285,7 @@ describe('formatReport', () => {
           results: _survived,
           match: {
             allowed: [_survived[0].mutant],
-            unallowed: [_survived[1].mutant, _survived[2].mutant],
+            disallowed: [_survived[1].mutant, _survived[2].mutant],
             stale: [],
           },
         });
@@ -356,7 +354,7 @@ describe('formatReport', () => {
         const _survived = _makeResult('survived');
         const _summary = _makeReport({
           results: [_survived],
-          match: { allowed: [], unallowed: [_survived.mutant], stale: [] },
+          match: { allowed: [], disallowed: [_survived.mutant], stale: [] },
         });
 
         const _section = _sectionOf(formatReport(_summary), '未許容の生存');
@@ -369,7 +367,7 @@ describe('formatReport', () => {
         const _survived = _makeResult('survived');
         const _summary = _makeReport({
           results: [_survived],
-          match: { allowed: [_survived.mutant], unallowed: [], stale: [] },
+          match: { allowed: [_survived.mutant], disallowed: [], stale: [] },
         });
 
         const _output = formatReport(_summary);
@@ -389,7 +387,7 @@ describe('formatReport', () => {
         ].map((position) => _makeResult('survived', position));
         const _summary = _makeReport({
           results: _survived,
-          match: { allowed: [], unallowed: _survived.map((result) => result.mutant), stale: [] },
+          match: { allowed: [], disallowed: _survived.map((result) => result.mutant), stale: [] },
         });
 
         const _section = _sectionOf(formatReport(_summary), '未許容の生存');
@@ -400,7 +398,7 @@ describe('formatReport', () => {
 
       it('[Normal] T-MUT-RP-03-04: 古いエントリ a.ts の `if (a > b) {` 1 件 → 古い許容エントリの一覧に file と lineText が出る', () => {
         const _summary = _makeReport({
-          match: { allowed: [], unallowed: [], stale: [_makeEntry()] },
+          match: { allowed: [], disallowed: [], stale: [_makeEntry()] },
         });
 
         const _section = _sectionOf(formatReport(_summary), '古い許容エントリ');
@@ -523,7 +521,7 @@ describe('formatReport', () => {
       it('[Edge] T-MUT-RP-05-02: killed 1 件・古いエントリ 0 件 → 古いエントリのセクションが省略されず、見出しに 0 件と出る', () => {
         const _summary = _makeReport({
           results: [_makeResult('killed')],
-          match: { allowed: [], unallowed: [], stale: [] },
+          match: { allowed: [], disallowed: [], stale: [] },
         });
 
         const _output = formatReport(_summary);
@@ -650,7 +648,7 @@ describe('formatReport', () => {
           _makeEntry({ lineText: 'if (a > b) {' }),
           _makeEntry({ lineText: 'return x === 0;', op: 'equality', before: '===', after: '!==' }),
         ];
-        const _summary = _makeZeroMutantReport({ match: { allowed: [], unallowed: [], stale: _stale } });
+        const _summary = _makeZeroMutantReport({ match: { allowed: [], disallowed: [], stale: _stale } });
 
         const _output = formatReport(_summary);
         const _section = _sectionOf(_output, '古い許容エントリ');
@@ -720,7 +718,7 @@ describe('formatReport', () => {
         );
         const _summary = _makeReport({
           results: _survived,
-          match: { allowed: _survived.map((result) => result.mutant), unallowed: [], stale: [] },
+          match: { allowed: _survived.map((result) => result.mutant), disallowed: [], stale: [] },
         });
 
         const _lines = _linesOf(formatReport(_summary));
@@ -804,7 +802,7 @@ describe('decideExitCode', () => {
           title: '未許容の生存 1 件',
           summary: _makeReport({
             results: [_makeResult('survived')],
-            match: { allowed: [], unallowed: [_makeMutant()], stale: [] },
+            match: { allowed: [], disallowed: [_makeMutant()], stale: [] },
           }),
         },
         {
@@ -812,7 +810,7 @@ describe('decideExitCode', () => {
           title: '古いエントリ 1 件',
           summary: _makeReport({
             results: [_makeResult('killed')],
-            match: { allowed: [], unallowed: [], stale: [_makeEntry()] },
+            match: { allowed: [], disallowed: [], stale: [_makeEntry()] },
           }),
         },
         {
@@ -840,7 +838,7 @@ describe('decideExitCode', () => {
           title: '差し替えの警告対象 (許容済みの survived だけ) のファイル',
           summary: _makeReport({
             results: [_makeResult('survived')],
-            match: { allowed: [_makeMutant()], unallowed: [], stale: [] },
+            match: { allowed: [_makeMutant()], disallowed: [], stale: [] },
           }),
         },
         {
@@ -872,7 +870,7 @@ describe('decideExitCode', () => {
           title: 'すべての生存が許容済み',
           summary: _makeReport({
             results: [_makeResult('survived'), _makeResult('survived', { line: 13 })],
-            match: { allowed: [_makeMutant(), _makeMutant({ line: 13 })], unallowed: [], stale: [] },
+            match: { allowed: [_makeMutant(), _makeMutant({ line: 13 })], disallowed: [], stale: [] },
           }),
         },
         {
@@ -922,7 +920,7 @@ describe('decideExitCode', () => {
           title: '中断と未許容の生存が重なる',
           summary: _makeReport({
             results: [_makeResult('survived')],
-            match: { allowed: [], unallowed: [_makeMutant()], stale: [] },
+            match: { allowed: [], disallowed: [_makeMutant()], stale: [] },
             interrupted: true,
           }),
           strict: true,
@@ -998,7 +996,7 @@ describe('decideExitCode', () => {
           title: '未許容の生存 1 件',
           summary: _makeReport({
             results: [_makeResult('survived')],
-            match: { allowed: [], unallowed: [_makeMutant()], stale: [] },
+            match: { allowed: [], disallowed: [_makeMutant()], stale: [] },
           }),
         },
         {
@@ -1021,7 +1019,7 @@ describe('decideExitCode', () => {
           title: '古いエントリ 1 件',
           summary: _makeReport({
             results: [_makeResult('killed')],
-            match: { allowed: [], unallowed: [], stale: [_makeEntry()] },
+            match: { allowed: [], disallowed: [], stale: [_makeEntry()] },
           }),
         },
       ];
@@ -1052,7 +1050,7 @@ describe('decideExitCode', () => {
         const _summary = _makeReport({
           generatedCount: 0,
           results: [],
-          match: { allowed: [], unallowed: [], stale: [_makeEntry(), _makeEntry({ occurrence: 2 })] },
+          match: { allowed: [], disallowed: [], stale: [_makeEntry(), _makeEntry({ occurrence: 2 })] },
         });
 
         assertEquals(decideExitCode(_summary, true), EXIT_CODE_FAILURE);
@@ -1095,7 +1093,7 @@ describe('decideExitCode', () => {
       /** 中断せず、未許容の生存を 1 件持つ要約。 */
       const _summary = _makeReport({
         results: [_makeResult('survived')],
-        match: { allowed: [], unallowed: [_makeMutant()], stale: [] },
+        match: { allowed: [], disallowed: [_makeMutant()], stale: [] },
       });
 
       it('[FN] T-MUT-RP-19-01: 未許容の生存 1 件・strict → 0 でも 130 でもない非 0', () => {
@@ -1106,7 +1104,7 @@ describe('decideExitCode', () => {
       });
 
       it('[FN] T-MUT-RP-19-02: 同じ要約で formatReport と strict の decideExitCode → 未許容の生存の一覧が 1 件で、終了コードが非 0', () => {
-        const _section = _sectionOf(formatReport(_summary), REPORT_HEADING_UNALLOWED);
+        const _section = _sectionOf(formatReport(_summary), REPORT_HEADING_DISALLOWED);
 
         assertEquals(_section.length, 1);
         assertNotEquals(decideExitCode(_summary, true), EXIT_CODE_OK);

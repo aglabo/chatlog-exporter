@@ -13,16 +13,16 @@ import {
   MUTANT_STATUSES,
   REPORT_COUNT_UNIT,
   REPORT_HEADING_AUDIT_FAILURES,
+  REPORT_HEADING_DISALLOWED,
   REPORT_HEADING_DRIFT,
   REPORT_HEADING_INTERRUPTED,
   REPORT_HEADING_LEFTOVERS,
   REPORT_HEADING_STALE,
-  REPORT_HEADING_UNALLOWED,
   REPORT_INDENT,
   REPORT_LABEL_ALLOWED,
+  REPORT_LABEL_DISALLOWED,
   REPORT_LABEL_EFFECTIVE_RATE,
   REPORT_LABEL_KILL_RATE,
-  REPORT_LABEL_UNALLOWED,
   REPORT_NO_MUTANTS,
   REPORT_RATE_UNDEFINED,
   REPORT_REPLACE_ARROW,
@@ -54,7 +54,7 @@ const _countOf = (summary: MutationRunReport, status: MutantStatus): number =>
  */
 const _survivedBreakdown = (summary: MutationRunReport): string[] => [
   `${REPORT_INDENT}${REPORT_LABEL_ALLOWED}: ${summary.match.allowed.length}`,
-  `${REPORT_INDENT}${REPORT_LABEL_UNALLOWED}: ${summary.match.unallowed.length}`,
+  `${REPORT_INDENT}${REPORT_LABEL_DISALLOWED}: ${summary.match.disallowed.length}`,
 ];
 
 /**
@@ -272,8 +272,8 @@ export const formatReport = (summary: MutationRunReport): string => {
     _killRateLine(summary),
     _effectiveRateLine(summary),
     ..._sectionLines(
-      REPORT_HEADING_UNALLOWED,
-      summary.match.unallowed.toSorted(_compareMutantPosition).map(_mutantLine),
+      REPORT_HEADING_DISALLOWED,
+      summary.match.disallowed.toSorted(_compareMutantPosition).map(_mutantLine),
     ),
     ..._sectionLines(REPORT_HEADING_STALE, summary.match.stale.map(_staleEntryLine)),
     ..._sectionLines(REPORT_HEADING_DRIFT, summary.drift),
@@ -300,7 +300,7 @@ const _isAuditBroken = (summary: MutationRunReport): boolean =>
  * @returns `--strict` の検査に掛かれば true
  */
 const _failsStrictCheck = (summary: MutationRunReport): boolean =>
-  summary.match.unallowed.length > 0
+  summary.match.disallowed.length > 0
   || (summary.generatedCount > 0 && _effectiveCountOf(summary) === 0)
   || summary.match.stale.length > 0;
 

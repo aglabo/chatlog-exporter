@@ -56,7 +56,7 @@ export const MUTANT_STATUSES: readonly MutantStatus[] = ['killed', 'survived', '
 export const REPORT_LABEL_ALLOWED = '許容済み';
 
 /** 報告で survived の内訳に添える、未許容の件数の見出し (R-607)。 */
-export const REPORT_LABEL_UNALLOWED = '未許容';
+export const REPORT_LABEL_DISALLOWED = '未許容';
 
 /** 報告で内訳の行に付ける字下げ。 */
 export const REPORT_INDENT = '  ';
@@ -68,7 +68,7 @@ export const REPORT_LABEL_KILL_RATE = 'kill 率';
 export const REPORT_LABEL_EFFECTIVE_RATE = '有効判定率';
 
 /** 報告で未許容の生存の一覧に付ける見出し (R-609)。件数を添えて `未許容の生存 (<n> 件):` と出す。 */
-export const REPORT_HEADING_UNALLOWED = '未許容の生存';
+export const REPORT_HEADING_DISALLOWED = '未許容の生存';
 
 /** 報告で古い許容エントリの一覧に付ける見出し (R-610)。件数を添えて `古い許容エントリ (<n> 件):` と出す。 */
 export const REPORT_HEADING_STALE = '古い許容エントリ';

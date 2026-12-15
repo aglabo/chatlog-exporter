@@ -121,7 +121,7 @@ describe('main', () => {
       const _expected = formatReport({
         generatedCount: 1,
         results: [{ mutant: mutant('libs/a.ts', 1), status: 'killed' }],
-        match: { allowed: [], unallowed: [], stale: [] },
+        match: { allowed: [], disallowed: [], stale: [] },
         drift: [],
         leftovers: [],
         interrupted: false,
@@ -131,18 +131,18 @@ describe('main', () => {
     });
 
     /** 全変異体が生存し、そのすべてを許容リストが許容しない依存の差し替え。 */
-    const _survivedUnallowed: Partial<MainDeps> = {
+    const _survivedDisallowed: Partial<MainDeps> = {
       runMutants: (mutants) =>
         Promise.resolve({
           results: mutants.map((m) => ({ mutant: m, status: 'survived' as const })),
           leftovers: [],
           interrupted: false,
         }),
-      matchAllowlist: (mutants) => ({ allowed: [], unallowed: [...mutants], stale: [] }),
+      matchAllowlist: (mutants) => ({ allowed: [], disallowed: [...mutants], stale: [] }),
     };
 
     it('[Normal] T-MUT-MT-10-03: survived 1 件・未許容・--strict なし → 0 を返す', async () => {
-      const { deps: _deps } = makeMainDeps(_survivedUnallowed);
+      const { deps: _deps } = makeMainDeps(_survivedDisallowed);
 
       const _code = await main(['libs'], _deps);
 
@@ -150,7 +150,7 @@ describe('main', () => {
     });
 
     it('[Normal] T-MUT-MT-10-04: survived 1 件・未許容・--strict あり → EXIT_CODE_FAILURE (1) を返す', async () => {
-      const { deps: _deps } = makeMainDeps(_survivedUnallowed);
+      const { deps: _deps } = makeMainDeps(_survivedDisallowed);
 
       const _code = await main(['libs', '--strict'], _deps);
 
@@ -234,7 +234,7 @@ describe('main', () => {
         loadAllowlist: () => Promise.resolve([_entry]),
         matchAllowlist: (mutants, results, entries) => {
           _matchArgs.push([[...mutants], [...results], [...entries]]);
-          return { allowed: [], unallowed: [], stale: [...entries] };
+          return { allowed: [], disallowed: [], stale: [...entries] };
         },
       });
 
