@@ -10,8 +10,6 @@ argument-hint: "[noise-filter|filter] [agent] [YYYY-MM] [--dry-run] [--single-fi
 allowed-tools: Bash, Glob
 ---
 
-<!-- cspell:words aplys -->
-
 # filter-chatlogs スキル
 
 エクスポート済みチャットログを claude CLI で品質判定してフィルタリングする。
@@ -485,7 +483,12 @@ strip モードの `--dry-run` は **挙動が逆** であり、filter の注意
 
 ## 関連スキル
 
-基本ワークフロー: `export-chatlogs` → `filter-chatlogs` → `normalize-chatlogs` → `filter-chatlogs` (2 回目) → `classify-chatlogs` → `set-frontmatter`
+基本ワークフロー:
+
+```text
+export-chatlogs → filter-chatlogs → normalize-chatlogs
+  → filter-chatlogs (2 回目) → classify-chatlogs → set-frontmatter
+```
 
 - `/export-chatlogs` — ChatLog のエクスポート (filter-chatlogs 1 回目の前工程)
 - `/normalize-chatlogs` — トピック別セグメントへの分割 (filter-chatlogs 1 回目の後工程、2 回目の前工程)

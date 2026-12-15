@@ -7,6 +7,8 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
+// cspell:ignore ttile -- 契約定義のキーの綴り誤りを検証するための意図的な誤字
+
 // ─── BDD modules
 import { assertEquals, assertNotEquals, assertThrows } from '@std/assert';
 import { describe, it } from '@std/testing/bdd';

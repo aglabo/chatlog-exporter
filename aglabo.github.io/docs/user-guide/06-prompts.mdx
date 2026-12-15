@@ -8,7 +8,8 @@ description: Which AI step each prompt in prompts/ drives, how its placeholders 
 The files in `.config/chatlog-exporter/prompts/` are the prompt templates that **set-frontmatter** sends to the AI.
 Editing them changes how set-frontmatter decides `type`, `category`, `title`, `topics`, and `tags`.
 
-The other skills do not read this directory. filter-chatlogs, normalize-chatlogs, and classify-chatlogs build their prompts in code.
+The other skills do not read this directory.
+filter-chatlogs, normalize-chatlogs, and classify-chatlogs build their prompts in code.
 To change what classify-chatlogs chooses from, edit `projects.dic` instead (see [Customizing dictionaries](./dictionaries)).
 
 :::tip
@@ -92,7 +93,8 @@ The guides are meant as signals, not decisions: avoid writing "→ category" dir
 
 ## Output formats you must keep
 
-set-frontmatter parses the AI's reply in code. **If you change the output format, the reply can no longer be read and the step fails.**
+set-frontmatter parses the AI's reply in code.
+**If you change the output format, the reply can no longer be read and the step fails.**
 Keep the output instructions of each template exactly as they are.
 
 | File                 | The reply must be                                                                                                                                    |
@@ -111,10 +113,12 @@ If the reply of `meta.yaml` or `review.yaml` cannot be parsed, set-frontmatter a
 - **Do not remove the dictionary placeholders.** Without them, the AI no longer knows which values are allowed.
 - **Keep the field names.** Renaming `topics` or `tags` in the schema breaks parsing.
 - **A missing file does not fall back to a built-in prompt.** If a template is deleted, or loses its `system` / `user` key,
-  a warning is shown and the AI is called with an empty prompt. Restore the file from the skill package rather than deleting it.
+  a warning is shown and the AI is called with an empty prompt.
+  Restore the file from the skill package rather than deleting it.
 - Test changes on a few logs before processing a whole month.
 
 :::warning
 `/setup-chatlogs --force` replaces the prompts with the shipped ones. Keep a copy, or commit them, before running it.
-After updating chatlog-exporter, compare your edited prompts with the new shipped ones; the shipped prompts may have changed to match the code.
+After updating chatlog-exporter, compare your edited prompts with the new shipped ones;
+the shipped prompts may have changed to match the code.
 :::

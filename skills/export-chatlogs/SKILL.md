@@ -184,7 +184,12 @@ sessionId 欠落時はランダム値から代替 sessionId を生成する。
 
 ## 関連スキル
 
-基本ワークフロー: `export-chatlogs` → `filter-chatlogs` → `normalize-chatlogs` → `filter-chatlogs` (2 回目) → `classify-chatlogs` → `set-frontmatter`
+基本ワークフロー:
+
+```text
+export-chatlogs → filter-chatlogs → normalize-chatlogs
+  → filter-chatlogs (2 回目) → classify-chatlogs → set-frontmatter
+```
 
 - `/filter-chatlogs` — 低価値 ChatLog のフィルタリング (export-chatlogs の後工程)
 - `/normalize-chatlogs` — トピック別セグメントへの分割

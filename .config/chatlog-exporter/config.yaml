@@ -12,6 +12,7 @@ agent: claude
 # model selects the AI backend. It is independent of "agent" (the export source).
 # Use "llama/<model>" to call the llama server set in llamaEndpoint over HTTP.
 model: "sonnet" # Empty = built-in default "sonnet"
+# model: "llama/avalon"
 
 # Large local prompts can spend more than 5 minutes in prompt evaluation alone.
 # 0 disables the deadline; this value covers prompt evaluation and generation together.

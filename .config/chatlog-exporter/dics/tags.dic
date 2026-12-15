@@ -260,6 +260,17 @@ tool/ci-platform:
     not:
       - GitHub Actions（→ tool:github-actions）
 
+tool/kallr:
+  namespace: tool
+  def: kallr (the internal notification app, formerly named Keneek) was designed, specified, or developed
+  desc: 内製の通知アプリ kallr（旧名 Keneek）を設計・仕様策定・開発したログ。Keneek の名称で現れるログも kallr に統一する
+  rules:
+    when:
+      - kallr（旧名 Keneek）の設計・仕様策定・実装・命名が主題
+      - Keneek Core API Contract など kallr の仕様書・DR を扱った
+    not:
+      - kallr を題材にしただけの deckrd 自体の改修（→ tool:deckrd）
+
 # ── os: 対象OS・実行環境 ────────────────────────────────
 
 os/linux:

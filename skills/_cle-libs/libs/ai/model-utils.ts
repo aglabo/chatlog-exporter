@@ -6,12 +6,12 @@
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
+import type { AiBackend, AiModelSpec, AiProvider } from '../../types/ai.const.types.ts';
 import {
   AI_MODEL_TO_PROVIDER_MAP,
   AI_PROVIDER_BACKEND_MAP,
   AI_PROVIDERS,
 } from '../../types/ai.const.types.ts';
-import type { AiBackend, AiModelSpec, AiProvider } from '../../types/ai.const.types.ts';
 
 const _isKnownProvider = (p: string): p is AiProvider => (AI_PROVIDERS as readonly string[]).includes(p);
 

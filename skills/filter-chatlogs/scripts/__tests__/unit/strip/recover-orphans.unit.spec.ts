@@ -191,17 +191,22 @@ const _makeCache = async (seededKeys: string[], failKeys: string[] = []): Promis
   const _failing = new Set(failKeys.map((path) => _cachePathOf(path)));
   const _yaml = seededKeys.map((path) => `${getBasename(path)}: { status: stripped, rule: R-008 }`).join('\n');
 
-  const cache = new ChatlogCache<StripCache>(_CACHE_DIR, '', { yaml: _yaml }, {
-    cache: {
-      mkdir: () => Promise.resolve(),
-      removeFile: (path: string) => {
-        removed.push(path);
-        if (_failing.has(path)) { return Promise.reject(new Deno.errors.PermissionDenied(`denied: ${path}`)); }
-        if (!_existing.has(path)) { return Promise.reject(new Deno.errors.NotFound(`not found: ${path}`)); }
-        return Promise.resolve();
+  const cache = new ChatlogCache<StripCache>(
+    _CACHE_DIR,
+    '',
+    { yaml: _yaml },
+    {
+      cache: {
+        mkdir: () => Promise.resolve(),
+        removeFile: (path: string) => {
+          removed.push(path);
+          if (_failing.has(path)) { return Promise.reject(new Deno.errors.PermissionDenied(`denied: ${path}`)); }
+          if (!_existing.has(path)) { return Promise.reject(new Deno.errors.NotFound(`not found: ${path}`)); }
+          return Promise.resolve();
+        },
       },
     },
-  });
+  );
   await cache.ready;
   return { cache, removed };
 };

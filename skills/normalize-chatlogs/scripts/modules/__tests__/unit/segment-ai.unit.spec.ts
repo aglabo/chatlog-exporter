@@ -24,6 +24,7 @@ import { assertNull } from '../../../../../_cle-libs/__tests__/helpers/assert.ts
 // functions
 import { logger } from '../../../../../_cle-libs/libs/io/logger.ts';
 // mock helpers
+import type { CommandMockHandle } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   BaseMockCommand,
   installCommandMock,
@@ -34,7 +35,6 @@ import {
   makeSuccessMock,
   wrapClaudeJson,
 } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type { CommandMockHandle } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 // classes
 import { ChatlogEntry } from '../../../../../_cle-libs/classes/ChatlogEntry.class.ts';
 import { ChatlogError } from '../../../../../_cle-libs/classes/ChatlogError.class.ts';

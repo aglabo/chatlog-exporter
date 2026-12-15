@@ -23,6 +23,10 @@ import { buildFrontmatterOutputContract, generateFrontmatter } from '../../setfm
 import { reviewFrontmatter } from '../../setfm-review.ts';
 
 // ─── Helpers
+import type {
+  CommandMockHandle,
+  DenoCommandLike,
+} from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   BaseMockCommand,
   installCommandMock,
@@ -31,10 +35,6 @@ import {
   makeFirstNFailMock,
   makeSequencedSuccessMock,
   wrapClaudeJson,
-} from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type {
-  CommandMockHandle,
-  DenoCommandLike,
 } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import { useDefaultGlobalConfig } from '../../../../../_cle-libs/__tests__/helpers/global-config-setup.ts';
 import { ChatlogEntry } from '../../../../../_cle-libs/classes/ChatlogEntry.class.ts';

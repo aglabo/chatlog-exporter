@@ -32,7 +32,7 @@ readonly EXCLUDE_NAME="__tests__"
 ##
 # @description Print usage to stdout
 usage() {
-  cat <<'EOF'
+  cat << 'EOF'
 Usage: bash scripts/sync-skill-assets.sh [--check] [--check-head] [--check-staged] [--help]
 
 Regenerates the distributable copies under skills/setup-chatlogs/ from their
@@ -75,25 +75,25 @@ parse_args() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-    --help) help=true ;;
-    --check) check=true ;;
-    --check-head) check_head=true ;;
-    --check-staged) check_staged=true ;;
-    *)
-      echo "Error: unknown option: $1" >&2
-      return 1
-      ;;
+      --help) help=true ;;
+      --check) check=true ;;
+      --check-head) check_head=true ;;
+      --check-staged) check_staged=true ;;
+      *)
+        echo "Error: unknown option: $1" >&2
+        return 1
+        ;;
     esac
     shift
   done
 
-  if [[ "$help" == "true" ]]; then
+  if [[ $help == "true" ]]; then
     echo "help"
-  elif [[ "$check_head" == "true" ]]; then
+  elif [[ $check_head == "true" ]]; then
     echo "check-head"
-  elif [[ "$check" == "true" ]]; then
+  elif [[ $check == "true" ]]; then
     echo "check"
-  elif [[ "$check_staged" == "true" ]]; then
+  elif [[ $check_staged == "true" ]]; then
     echo "check-staged"
   else
     echo ""
@@ -123,7 +123,7 @@ resolve_repo_root() {
 list_tree_paths() {
   local base="$1" type="$2" scope="$3"
 
-  if [[ "$scope" == "pruned" ]]; then
+  if [[ $scope == "pruned" ]]; then
     (cd "$base" && find . -name "$EXCLUDE_NAME" -prune -o -type "$type" -print)
   else
     (cd "$base" && find . -type "$type" -print)
@@ -163,14 +163,14 @@ copy_tree() {
   local src="$1" dest="$2" path
 
   # A destination left over as the other kind of node cannot be updated in place.
-  if [[ -f "$src" ]]; then
-    [[ -d "$dest" ]] && rm -rf -- "$dest"
+  if [[ -f $src ]]; then
+    [[ -d $dest ]] && rm -rf -- "$dest"
     mkdir -p -- "$(dirname "$dest")"
     cmp -s -- "$src" "$dest" || cp -f -- "$src" "$dest"
     return 0
   fi
 
-  [[ -f "$dest" ]] && rm -f -- "$dest"
+  [[ -f $dest ]] && rm -f -- "$dest"
   mkdir -p -- "$dest"
 
   while IFS= read -r path; do
@@ -218,7 +218,7 @@ assert_sources_exist() {
 
   for entry in "${SYNC_ENTRIES[@]}"; do
     src="${base}/${entry%%|*}"
-    if [[ ! -e "$src" ]]; then
+    if [[ ! -e $src ]]; then
       echo "Error: source not found: $src" >&2
       return 1
     fi
@@ -271,7 +271,7 @@ run_check() {
   for entry in "${SYNC_ENTRIES[@]}"; do
     dest="${entry##*|}"
     copy_tree "${base}/${entry%%|*}" "${expected}/current"
-    if ! diff -r -- "${expected}/current" "${base}/${dest}" >/dev/null 2>&1; then
+    if ! diff -r -- "${expected}/current" "${base}/${dest}" > /dev/null 2>&1; then
       echo "Error: out of date: ${dest}" >&2
       drift=1
     fi
@@ -279,7 +279,7 @@ run_check() {
 
   rm -rf -- "$expected"
 
-  if [[ "$drift" -ne 0 ]]; then
+  if [[ $drift -ne 0 ]]; then
     echo "Run: bash scripts/sync-skill-assets.sh" >&2
     return 1
   fi
@@ -321,7 +321,7 @@ run_check_head() {
 
   rm -rf -- "$head_tree"
 
-  if [[ "$status" -ne 0 ]]; then
+  if [[ $status -ne 0 ]]; then
     echo "Hint: the sources are committed but the regenerated distribution may not be" >&2
     return "$status"
   fi
@@ -378,18 +378,18 @@ run_check_staged() {
     fi
 
     # 空文字列に対して <<< は 1 行として回ってしまうため、ここで打ち切る。
-    [[ -n "$status_out" ]] || continue
+    [[ -n $status_out ]] || continue
 
     while IFS= read -r line; do
       # 2 文字目は作業ツリー側の列。空白なら index と作業ツリーは一致しているため見送る。
-      if [[ "${line:1:1}" != " " ]]; then
+      if [[ ${line:1:1} != " " ]]; then
         echo "Error: sync source has unstaged changes: ${line:3}" >&2
         dirty=1
       fi
-    done <<<"$status_out"
+    done <<< "$status_out"
   done
 
-  if [[ "$dirty" -ne 0 ]]; then
+  if [[ $dirty -ne 0 ]]; then
     echo "Hint: stage them or set them aside (git stash push) before committing" >&2
     return 1
   fi
@@ -409,7 +409,7 @@ main() {
     return 1
   fi
 
-  if [[ "$mode" == "help" ]]; then
+  if [[ $mode == "help" ]]; then
     usage
     return 0
   fi
@@ -417,17 +417,17 @@ main() {
   local repo_root
   repo_root="$(resolve_repo_root)"
 
-  if [[ "$mode" == "check-head" ]]; then
+  if [[ $mode == "check-head" ]]; then
     run_check_head "$repo_root"
     return
   fi
 
-  if [[ "$mode" == "check" ]]; then
+  if [[ $mode == "check" ]]; then
     run_check "$repo_root"
     return
   fi
 
-  if [[ "$mode" == "check-staged" ]]; then
+  if [[ $mode == "check-staged" ]]; then
     run_check_staged "$repo_root"
     return
   fi
@@ -436,6 +436,6 @@ main() {
 }
 
 # Only run when executed directly, so tests can source this file for its functions.
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
   main "$@"
 fi

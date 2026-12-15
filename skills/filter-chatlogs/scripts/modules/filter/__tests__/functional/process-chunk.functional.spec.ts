@@ -307,6 +307,7 @@ describe('processChunk', () => {
           const response = JSON.stringify([
             {
               file: 'b.md',
+              grade: 'D',
               decision: FILTER_DECISIONS.DISCARD,
               confidence: DEFAULT_CONFIG_VALUES.discardThreshold,
               reason: 'trivial',
@@ -339,6 +340,7 @@ describe('processChunk', () => {
           const response = JSON.stringify([
             {
               file: 'c.md',
+              grade: 'D',
               decision: FILTER_DECISIONS.DISCARD,
               confidence: DEFAULT_CONFIG_VALUES.discardThreshold,
               reason: 'trivial',
@@ -372,6 +374,7 @@ describe('processChunk', () => {
           const response = JSON.stringify([
             {
               file: 'c2.md',
+              grade: 'D',
               decision: FILTER_DECISIONS.DISCARD,
               confidence: DEFAULT_CONFIG_VALUES.discardThreshold,
               reason: 'trivial',
@@ -419,7 +422,7 @@ describe('processChunk', () => {
           const filePath = await _createTempFile('d.md');
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           const response = JSON.stringify([
-            { file: 'd.md', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
+            { file: 'd.md', grade: 'A', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
           ]);
           commandHandle = installCommandMock(
             makeClaudeJsonMock(response),
@@ -444,7 +447,7 @@ describe('processChunk', () => {
           const filePath = await _createTempFile('d2.md');
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           const response = JSON.stringify([
-            { file: 'd2.md', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
+            { file: 'd2.md', grade: 'A', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
           ]);
           commandHandle = installCommandMock(
             makeClaudeJsonMock(response),
@@ -483,7 +486,7 @@ describe('processChunk', () => {
           const filePath = await _createTempFile('e.md');
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           const response = JSON.stringify([
-            { file: 'e.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.6, reason: 'low conf' },
+            { file: 'e.md', grade: 'D', decision: FILTER_DECISIONS.DISCARD, confidence: 0.6, reason: 'low conf' },
           ]);
           commandHandle = installCommandMock(
             makeClaudeJsonMock(response),
@@ -510,7 +513,7 @@ describe('processChunk', () => {
           const filePath = await _createTempFile('e2.md');
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           const response = JSON.stringify([
-            { file: 'e2.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.6, reason: 'low conf' },
+            { file: 'e2.md', grade: 'D', decision: FILTER_DECISIONS.DISCARD, confidence: 0.6, reason: 'low conf' },
           ]);
           commandHandle = installCommandMock(
             makeClaudeJsonMock(response),
@@ -886,7 +889,7 @@ describe('processChunk', () => {
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           // 対象は h.md だが結果は other.md
           const response = JSON.stringify([
-            { file: 'other.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' },
+            { file: 'other.md', grade: 'D', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' },
           ]);
           commandHandle = installCommandMock(
             makeClaudeJsonMock(response),
@@ -962,7 +965,7 @@ describe('processChunk', () => {
           const filePath = await _createTempFile('m1.md');
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           const response = JSON.stringify([
-            { file: 'm1.md', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
+            { file: 'm1.md', grade: 'A', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
           ]);
           const capturedArgs: { value: string[] } = { value: [] };
           commandHandle = installCommandMock(
@@ -1006,7 +1009,7 @@ describe('processChunk', () => {
           const filePath = await _createTempFile('m2.md');
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           const response = JSON.stringify([
-            { file: 'm2.md', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
+            { file: 'm2.md', grade: 'A', decision: FILTER_DECISIONS.KEEP, confidence: 0.9, reason: 'valuable' },
           ]);
           const capturedArgs: { value: string[] } = { value: [] };
           commandHandle = installCommandMock(
@@ -1047,7 +1050,7 @@ describe('processChunk', () => {
           const filePath = await _createTempFile('j.md');
           const entry = new ChatlogEntry(_TEMP_CONTENT, { filePath });
           const response = JSON.stringify([
-            { file: 'j.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.6, reason: 'trivial' },
+            { file: 'j.md', grade: 'D', decision: FILTER_DECISIONS.DISCARD, confidence: 0.6, reason: 'trivial' },
           ]);
           commandHandle = installCommandMock(
             makeClaudeJsonMock(response),
@@ -1212,9 +1215,10 @@ describe('processChunk — 出力契約（outputContract）', () => {
         contract: 'json-array',
         properties: {
           file: { type: 'string' },
+          grade: { type: 'string', values: ['A', 'B', 'C', 'D', 'E'], fallback: 'E' },
+          reason: { type: 'string' },
           decision: { type: 'string', values: ['KEEP', 'DISCARD', 'ERROR'], fallback: 'ERROR' },
           confidence: { type: 'number' },
-          reason: { type: 'string' },
         },
         maxTokens: 768,
       });
@@ -1303,7 +1307,13 @@ describe('processChunk — decision=ERROR の扱い', () => {
 
   describe('When: 単一ファイルの判定結果が decision=ERROR', () => {
     const entries = [new ChatlogEntry(_TEMP_CONTENT, { filePath: '/fake/input/a.md' })];
-    const runner = _resultsRunner([{ file: 'a.md', decision: 'ERROR', confidence: 0.9, reason: 'unknown' }]);
+    const runner = _resultsRunner([{
+      file: 'a.md',
+      grade: 'E',
+      decision: 'ERROR',
+      confidence: 0.9,
+      reason: 'unknown',
+    }]);
 
     it('[Normal] T-FL-PCK-14-01: stats.error のみ 1 加算され keep/skip/remove は 0 のまま', async () => {
       await processChunk(entries, stats, {
@@ -1362,7 +1372,7 @@ describe('processChunk — decision=ERROR の扱い', () => {
 
     for (const confidence of _ERROR_CONFIDENCE_CASES) {
       it(`[Edge] T-FL-PCK-14-05: confidence=${confidence} → error=1・skip/keep=0・cache 未書き込み`, async () => {
-        const runner = _resultsRunner([{ file: 'a.md', decision: 'ERROR', confidence, reason: 'unknown' }]);
+        const runner = _resultsRunner([{ file: 'a.md', grade: 'E', decision: 'ERROR', confidence, reason: 'unknown' }]);
 
         await processChunk(entries, stats, {
           discardThreshold: 0.7,
@@ -1383,9 +1393,9 @@ describe('processChunk — decision=ERROR の扱い', () => {
       new ChatlogEntry(_TEMP_CONTENT, { filePath: `/fake/input/${name}` })
     );
     const runner = _resultsRunner([
-      { file: 'k.md', decision: 'KEEP', confidence: 0.9, reason: 'why' },
-      { file: 'e.md', decision: 'ERROR', confidence: 0.9, reason: 'unknown' },
-      { file: 'd.md', decision: 'DISCARD', confidence: 0.9, reason: 'what' },
+      { file: 'k.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'why' },
+      { file: 'e.md', grade: 'E', decision: 'ERROR', confidence: 0.9, reason: 'unknown' },
+      { file: 'd.md', grade: 'D', decision: 'DISCARD', confidence: 0.9, reason: 'what' },
     ]);
 
     it('[Error] T-FL-PCK-14-06: ERROR のファイルだけが error 扱いになり前後のファイルは通常どおり判定される', async () => {
@@ -1658,7 +1668,7 @@ describe('processChunk — 応答不正時の再要求（maxRetry）', () => {
       const entries = [new ChatlogEntry(_TEMP_CONTENT, { filePath: '/fake/input/a.md' })];
       const { runner, calls } = _makeSequencedRunner([
         '[]',
-        JSON.stringify([{ file: 'a.md', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
+        JSON.stringify([{ file: 'a.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
       ]);
 
       const result = await processChunk(entries, stats, {
@@ -1680,10 +1690,10 @@ describe('processChunk — 応答不正時の再要求（maxRetry）', () => {
         new ChatlogEntry(_TEMP_CONTENT, { filePath: `/fake/input/${name}` })
       );
       const { runner, calls } = _makeSequencedRunner([
-        JSON.stringify([{ file: 'a.md', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
+        JSON.stringify([{ file: 'a.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
         JSON.stringify([
-          { file: 'a.md', decision: 'KEEP', confidence: 0.9, reason: 'valuable' },
-          { file: 'b.md', decision: 'KEEP', confidence: 0.9, reason: 'valuable' },
+          { file: 'a.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'valuable' },
+          { file: 'b.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'valuable' },
         ]),
       ]);
 
@@ -1704,7 +1714,7 @@ describe('processChunk — 応答不正時の再要求（maxRetry）', () => {
       const entries = [new ChatlogEntry(_TEMP_CONTENT, { filePath: '/fake/input/a.md' })];
       const { runner } = _makeSequencedRunner([
         '[]',
-        JSON.stringify([{ file: 'a.md', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
+        JSON.stringify([{ file: 'a.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
       ]);
 
       await processChunk(entries, stats, {
@@ -1728,7 +1738,7 @@ describe('processChunk — 応答不正時の再要求（maxRetry）', () => {
         new ChatlogEntry(_TEMP_CONTENT, { filePath: `/fake/input/${name}` })
       );
       const { runner, calls } = _makeSequencedRunner([
-        JSON.stringify([{ file: 'a.md', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
+        JSON.stringify([{ file: 'a.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
       ]);
 
       const result = await processChunk(entries, stats, {
@@ -1883,7 +1893,7 @@ describe('processChunk — llama 経路の応答形式違反の再要求', () =>
       const entries = [new ChatlogEntry(_TEMP_CONTENT, { filePath: '/fake/input/a.md' })];
       const { runner, calls } = _makeMixedRunner([
         _makeSchemaViolation(),
-        JSON.stringify([{ file: 'a.md', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
+        JSON.stringify([{ file: 'a.md', grade: 'A', decision: 'KEEP', confidence: 0.9, reason: 'valuable' }]),
       ]);
 
       const result = await processChunk(entries, stats, {
@@ -2056,6 +2066,7 @@ describe('processChunk — 応答のファイル名照合', () => {
    */
   const _keep = (file: string): Record<string, unknown> => ({
     file,
+    grade: 'A',
     decision: FILTER_DECISIONS.KEEP,
     confidence: 0.9,
     reason: 'valuable',
@@ -2132,7 +2143,13 @@ describe('processChunk — 応答のファイル名照合', () => {
     it('[Error] T-FL-PCK-19-04: maxRetry=0、h.md に対し件数は一致するが名前違いの other.md → error 1・subindex=MissingFile', async () => {
       const entries = _makeEntries(['h.md']);
       const { runner, calls } = _makeSequencedRunner([
-        JSON.stringify([{ file: 'other.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' }]),
+        JSON.stringify([{
+          file: 'other.md',
+          grade: 'D',
+          decision: FILTER_DECISIONS.DISCARD,
+          confidence: 0.9,
+          reason: 'trivial',
+        }]),
       ]);
 
       const result = await processChunk(entries, stats, {
@@ -2156,7 +2173,7 @@ describe('processChunk — 応答のファイル名照合', () => {
       const { runner, calls } = _makeSequencedRunner([
         JSON.stringify([
           _keep('a.md'),
-          { file: 'a.md', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' },
+          { file: 'a.md', grade: 'D', decision: FILTER_DECISIONS.DISCARD, confidence: 0.9, reason: 'trivial' },
         ]),
       ]);
 
@@ -2249,6 +2266,107 @@ describe('processChunk — 空チャンクの扱い', () => {
       assertEquals(calls(), 0);
       assertEquals(result, undefined);
       assertEquals(stats, _before);
+    });
+  });
+});
+
+/**
+ * AI 応答の `grade`（A〜E）と `reason` を必須フィールドとして検証するスイート。
+ *
+ * グレードを書かせずに `decision` だけを返させると、AI は判定表を飛ばして従来の
+ * 「WHY があるか」の軸で判定する。グレードの欠落・値域外・判定との食い違いは
+ * 応答の形が壊れているものとして再要求の対象にし、使い切ったらチャンクを error 扱いにする。
+ *
+ * テスト ID 範囲: T-FL-PCK-21-01 〜 T-FL-PCK-21-06
+ */
+describe('processChunk - grade / reason 必須フィールド', () => {
+  let errStub: Stub;
+  let stats: FilterStats;
+  let cache: ChatlogCache<CLEResult>;
+  let ctl: AbortController;
+
+  useDefaultGlobalConfig();
+
+  beforeEach(async () => {
+    errStub = stub(console, 'error', () => {});
+    stats = { keep: 0, skip: 0, remove: 0, error: 0 };
+    cache = await _makeEmptyCache();
+    ctl = new AbortController();
+  });
+
+  afterEach(() => {
+    errStub.restore();
+  });
+
+  const _run = (raw: string, maxRetry = 0) => {
+    const entries = [new ChatlogEntry(_TEMP_CONTENT, { filePath: '/fake/input/a.md' })];
+    return processChunk(entries, stats, {
+      discardThreshold: 0.7,
+      cache,
+      ctl,
+      maxBodyChars: DEFAULT_CONFIG_VALUES.maxBodyChars as number,
+      maxRetry,
+      aiRunnerProvider: _rawRunner(raw),
+    });
+  };
+
+  /** grade が A〜C で decision=KEEP の応答は受理される。 */
+  describe('When: 正常な grade と reason', () => {
+    it('[Normal] T-FL-PCK-21-01: grade=C, decision=KEEP は受理され keep が加算される', async () => {
+      const result = await _run(JSON.stringify([
+        {
+          file: 'a.md',
+          grade: 'C',
+          reason: 'C: translation of an external article',
+          decision: 'KEEP',
+          confidence: 0.8,
+        },
+      ]));
+      assertEquals(result, undefined);
+      assertEquals(stats.keep, 1);
+    });
+
+    it('[Normal] T-FL-PCK-21-02: grade=D, decision=DISCARD は受理される', async () => {
+      const result = await _run(JSON.stringify([
+        { file: 'a.md', grade: 'D', reason: 'D: execution status only', decision: 'DISCARD', confidence: 0.9 },
+      ]));
+      assertEquals(result, undefined);
+      assertEquals(cache.read('/fake/input/a.md').decision, FILTER_DECISIONS.DISCARD);
+    });
+  });
+
+  /** grade・reason の欠落や値域外、判定との食い違いは応答の形の破損として扱う。 */
+  describe('When: grade / reason が不正', () => {
+    it('[Error] T-FL-PCK-21-03: grade が無い応答は error 扱い（subindex=MissingGrade）', async () => {
+      const result = await _run(JSON.stringify([
+        { file: 'a.md', reason: 'valuable', decision: 'KEEP', confidence: 0.9 },
+      ]));
+      assertEquals(result instanceof ChatlogError, true);
+      assertEquals((result as ChatlogError).subindex, 'MissingGrade');
+      assertEquals(stats.error, 1);
+      assertEquals(stats.keep, 0);
+    });
+
+    it('[Error] T-FL-PCK-21-04: grade が A〜E の範囲外（"Z"）は error 扱い', async () => {
+      const result = await _run(JSON.stringify([
+        { file: 'a.md', grade: 'Z', reason: 'x', decision: 'KEEP', confidence: 0.9 },
+      ]));
+      assertEquals((result as ChatlogError).subindex, 'MissingGrade');
+    });
+
+    it('[Error] T-FL-PCK-21-05: reason が空文字は error 扱い', async () => {
+      const result = await _run(JSON.stringify([
+        { file: 'a.md', grade: 'A', reason: '', decision: 'KEEP', confidence: 0.9 },
+      ]));
+      assertEquals((result as ChatlogError).subindex, 'MissingGrade');
+    });
+
+    it('[Error] T-FL-PCK-21-06: grade=D（DISCARD 側）で decision=KEEP は食い違いとして error 扱い', async () => {
+      const result = await _run(JSON.stringify([
+        { file: 'a.md', grade: 'D', reason: 'D: x', decision: 'KEEP', confidence: 0.9 },
+      ]));
+      assertEquals((result as ChatlogError).subindex, 'GradeDecisionMismatch');
+      assertEquals(stats.keep, 0);
     });
   });
 });

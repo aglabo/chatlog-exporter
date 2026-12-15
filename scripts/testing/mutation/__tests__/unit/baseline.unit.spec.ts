@@ -77,14 +77,15 @@ const _makeRunnerStub = (outcome: TestRunOutcome): TestRunnerProvider => () => P
  * @param inner - 結果を返す runner スタブ (省略時は成功した結果を返す)
  * @returns `TestRunnerProvider` 互換のスタブ
  */
-const _makeRecordingRunnerStub = (
-  calls: _RunnerCall[],
-  inner: TestRunnerProvider = _makeRunnerStub(_SUCCESS_OUTCOME),
-): TestRunnerProvider =>
-(args: string[], options: TestRunOptions) => {
-  calls.push({ args: [...args], options });
-  return inner(args, options);
-};
+const _makeRecordingRunnerStub =
+  (
+    calls: _RunnerCall[],
+    inner: TestRunnerProvider = _makeRunnerStub(_SUCCESS_OUTCOME),
+  ): TestRunnerProvider =>
+  (args: string[], options: TestRunOptions) => {
+    calls.push({ args: [...args], options });
+    return inner(args, options);
+  };
 
 /**
  * 呼び出されると `ctl` を中止してから、指定のテスト実行結果を返す runner スタブを作る。

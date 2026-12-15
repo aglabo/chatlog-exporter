@@ -12,12 +12,12 @@ created: "2026-10-07"
 
 ### 1.1 Purpose
 
-等価変異体の判断を再実行のたびに繰り返さないために、許容リストの読み込み・検証、生存変異体との照合、古いエントリの抽出という 3 つの振る舞いを定義する。
+等価変異体の判断を再実行のたびに繰り返さないよう、許容リストの読み込み・検証、生存変異体との照合、古いエントリの抽出という 3 つの振る舞いを定義する。
 
 ### 1.2 Scope
 
-This specification defines the **behavioral rules** and
-**classification semantics** of mutation testing harness.
+This specification covers mutation testing harness.
+It defines its **behavioral rules** and **classification semantics**.
 
 Implementation details are explicitly out of scope.
 
@@ -86,7 +86,7 @@ Allowlist Matching と Stale Detection は、全変異体の判定が出そろ�
                                          +-----------------------+---------------+
                                          v                                       v
                               [Allowed survivors /                    [Stale entries]
-                               Unallowed survivors]                          |
+                               Disallowed survivors]                         |
                                          |                                   |
                                          +-----------> [Report & Exit Policy] <+
 ```
@@ -114,7 +114,8 @@ Allowlist Matching と Stale Detection は、全変異体の判定が出そろ�
 | DD-06 | 古いエントリは、判定の種類を問わず「生成されたどの変異体にも一致しない」エントリとする。survived 以外の変異体に一致するエントリは古いエントリではない              | 古さは当該行の書き換え・削除を指すもので、判定結果の変動とは別の事象であるため                  | R-509               | Active           |
 | DD-07 | 古いエントリの終了コードへの影響は本ファイルでは定めず、列挙のみとする。既定では報告のみ、`--strict` では失敗扱いとする方針 (user 決定) は report-cli 仕様が定める | 終了コードの決定は一箇所 (report-cli 仕様) に集約するため。複数仕様にまたがるため昇格を検討する | R-510               | Active           |
 
-> **Note**: Decisions listed here derive from REQUIREMENTS Design Decisions and from decisions confirmed during the design dialogue.
+> **Note**: Decisions listed here derive from REQUIREMENTS Design Decisions and from decisions confirmed during the
+> design dialogue.
 > If promoting to formal Decision Record, use `/deckrd dr --add`.
 
 **Status Values:**
@@ -165,9 +166,16 @@ Allowlist Matching と Stale Detection は、全変異体の判定が出そろ�
   - 各変異体の判定結果
 - Assumptions:
   - 許容リストは利用者が編集する外部契約であり、次の形をとる。
-    - 置き場所: モジュールごとに 1 ファイル、`scripts/testing/mutation/allowlist/<module>.yaml` (`<module>` は起動引数のモジュール名)。存在しなければエントリ 0 件として扱う (DD-04)
+    - 置き場所: モジュールごとに 1 ファイル、`scripts/testing/mutation/allowlist/<module>.yaml` (`<module>` は起動引数のモジュール名)。
+      存在しなければエントリ 0 件として扱う (DD-04)
     - 形式: YAML。エントリの列を持つ
-    - 各エントリの属性: `file` (対象ファイル)・`lineText` (行テキスト。前後の空白は照合時に除く)・`op` (オペレータ)・`before` / `after` (置換前後の字句。`after` は空文字列を許す)・`occurrence` (行内の出現順。1 始まりの整数、DD-03)・`reason` (等価と判断した理由。必須・空不可)
+    - 各エントリの属性:
+      - `file` (対象ファイル)
+      - `lineText` (行テキスト。前後の空白は照合時に除く)
+      - `op` (オペレータ)
+      - `before` / `after` (置換前後の字句。`after` は空文字列を許す)
+      - `occurrence` (行内の出現順。1 始まりの整数、DD-03)
+      - `reason` (等価と判断した理由。必須・空不可)
   - 変異体が持つ行テキストは、行末の改行コード (`\r\n` / `\n`) を含まない。
   - 許容リストはモジュールごとに独立している。他モジュールのエントリは参照しない。
   - 許容リストは人が編集するテキストであり、書式の誤りが起こりうる。
@@ -184,7 +192,8 @@ Allowlist Matching と Stale Detection は、全変異体の判定が出そろ�
   - 未許容の生存: どの許容エントリにも一致しない survived 変異体。
   - 古いエントリ: 生成されたどの変異体にも一致しない許容エントリ。
 
-<!-- impl-note: 読み込みは loadAllowlist、照合と古いエントリの抽出は matchAllowlist (同一モジュール allowlist.ts)。古いエントリの抽出は matchAllowlist の結果に含める -->
+<!-- impl-note: 読み込みは loadAllowlist、照合と古いエントリの抽出は matchAllowlist (同一モジュール allowlist.ts)。
+古いエントリの抽出は matchAllowlist の結果に含める -->
 
 ---
 

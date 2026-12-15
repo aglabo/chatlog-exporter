@@ -677,11 +677,11 @@ describe('matchAllowlist', () => {
    * 照合キーが一致する survived 変異体 (allowlist R-507 / DR-04 / REQ-F-009)。
    */
   describe('キーが一致する survived 変異体', () => {
-    it('[Normal] T-MUT-AL-10-01: survived M + 照合キーがすべて一致する E → allowed に M、unallowed に無い', () => {
+    it('[Normal] T-MUT-AL-10-01: survived M + 照合キーがすべて一致する E → allowed に M、disallowed に無い', () => {
       const _result = matchAllowlist([_BASE_MUTANT], [_makeResult(_BASE_MUTANT, 'survived')], [_BASE_ENTRY]);
 
       assertEquals(_result.allowed, [_BASE_MUTANT]);
-      assertEquals(_result.unallowed.includes(_BASE_MUTANT), false);
+      assertEquals(_result.disallowed.includes(_BASE_MUTANT), false);
     });
   });
 
@@ -689,18 +689,18 @@ describe('matchAllowlist', () => {
    * 照合キーが一致しない survived 変異体 (allowlist R-508 / DD-01)。
    */
   describe('キーが一致しない survived 変異体', () => {
-    it('[Normal] T-MUT-AL-11-01: survived M + エントリ 0 件 → unallowed が [M]、allowed が []', () => {
+    it('[Normal] T-MUT-AL-11-01: survived M + エントリ 0 件 → disallowed が [M]、allowed が []', () => {
       const _result = matchAllowlist([_BASE_MUTANT], [_makeResult(_BASE_MUTANT, 'survived')], []);
 
-      assertEquals(_result.unallowed, [_BASE_MUTANT]);
+      assertEquals(_result.disallowed, [_BASE_MUTANT]);
       assertEquals(_result.allowed, []);
     });
 
     for (const { id, input, entry } of _keyMismatchCases) {
-      it(`[Normal] ${id}: survived M + ${input} E → unallowed に M`, () => {
+      it(`[Normal] ${id}: survived M + ${input} E → disallowed に M`, () => {
         const _result = matchAllowlist([_BASE_MUTANT], [_makeResult(_BASE_MUTANT, 'survived')], [entry]);
 
-        assertEquals(_result.unallowed, [_BASE_MUTANT]);
+        assertEquals(_result.disallowed, [_BASE_MUTANT]);
       });
     }
   });
@@ -741,11 +741,11 @@ describe('matchAllowlist', () => {
    */
   describe('survived 以外の判定', () => {
     for (const { id, status } of _nonSurvivedCases) {
-      it(`[Error] ${id}: ${status} の M + 照合キーが一致する E → allowed にも unallowed にも M が無い`, () => {
+      it(`[Error] ${id}: ${status} の M + 照合キーが一致する E → allowed にも disallowed にも M が無い`, () => {
         const _result = matchAllowlist([_BASE_MUTANT], [_makeResult(_BASE_MUTANT, status)], [_BASE_ENTRY]);
 
         assertEquals(_result.allowed, []);
-        assertEquals(_result.unallowed, []);
+        assertEquals(_result.disallowed, []);
       });
     }
   });
@@ -791,8 +791,8 @@ describe('matchAllowlist', () => {
         assertEquals(_match().stale, [_BASE_ENTRY]);
       });
 
-      it('[Edge] T-MUT-AL-15-04: unallowed に Mw', () => {
-        assertEquals(_match().unallowed, [_innerSpaced]);
+      it('[Edge] T-MUT-AL-15-04: disallowed に Mw', () => {
+        assertEquals(_match().disallowed, [_innerSpaced]);
       });
     });
   });
@@ -851,7 +851,7 @@ describe('matchAllowlist', () => {
       assertEquals(_result.stale, [_entry]);
     });
 
-    it("[Edge] T-MUT-AL-17-03: 'if (a < b) {' の同じ < に < → <= と < → >= + after: >= occurrence 1 の E → allowed は >= のみ、<= は unallowed", () => {
+    it("[Edge] T-MUT-AL-17-03: 'if (a < b) {' の同じ < に < → <= と < → >= + after: >= occurrence 1 の E → allowed は >= のみ、<= は disallowed", () => {
       const _lineText = 'if (a < b) {';
       const _toLe = _makeMutant({ column: 7, before: '<', after: '<=', lineText: _lineText });
       const _toGe = _makeMutant({ column: 7, before: '<', after: '>=', lineText: _lineText });
@@ -864,7 +864,7 @@ describe('matchAllowlist', () => {
       );
 
       assertEquals(_result.allowed, [_toGe]);
-      assertEquals(_result.unallowed, [_toLe]);
+      assertEquals(_result.disallowed, [_toLe]);
     });
 
     it("[Edge] T-MUT-AL-17-04: 'if (a <= b && c < d) {' の <= → < (col 7) と survived の < → <= (col 17) + before: < occurrence 1 の E → allowed に < → <=", () => {
@@ -914,7 +914,7 @@ describe('matchAllowlist', () => {
       assertEquals(_result.allowed, [_target]);
     });
 
-    it("[Edge] T-MUT-AL-17-07: 'if (a < b && c < d) {' の survived < → <= 2 箇所 (col 7 / 16) + occurrence 2 の E だけ → allowed が [col 16]、unallowed が [col 7]", () => {
+    it("[Edge] T-MUT-AL-17-07: 'if (a < b && c < d) {' の survived < → <= 2 箇所 (col 7 / 16) + occurrence 2 の E だけ → allowed が [col 16]、disallowed が [col 7]", () => {
       const _lineText = 'if (a < b && c < d) {';
       const _first = _makeMutant({ column: 7, before: '<', after: '<=', lineText: _lineText });
       const _second = _makeMutant({ column: 16, before: '<', after: '<=', lineText: _lineText });
@@ -927,7 +927,7 @@ describe('matchAllowlist', () => {
       );
 
       assertEquals(_result.allowed, [_second]);
-      assertEquals(_result.unallowed, [_first]);
+      assertEquals(_result.disallowed, [_first]);
     });
 
     it('[Edge] T-MUT-AL-17-08: col 7 の < に < → <= と < → >= + col 16 の survived < → <= + occurrence 2 の E → col 16 が allowed', () => {
@@ -983,15 +983,15 @@ describe('matchAllowlist', () => {
    * 変異体・判定・エントリの集合の境界 (allowlist R-507〜R-509 / DD-06)。
    */
   describe('集合の境界', () => {
-    it('[Edge] T-MUT-AL-19-01: 変異体 0 件 + E と lineText: return x; の E → stale に 2 件すべて、allowed / unallowed が []', () => {
+    it('[Edge] T-MUT-AL-19-01: 変異体 0 件 + E と lineText: return x; の E → stale に 2 件すべて、allowed / disallowed が []', () => {
       const _entries = [_BASE_ENTRY, _makeAllowEntry({ lineText: 'return x;' })];
 
       const _result = matchAllowlist([], [], _entries);
 
-      assertEquals(_result, { allowed: [], unallowed: [], stale: _entries });
+      assertEquals(_result, { allowed: [], disallowed: [], stale: _entries });
     });
 
-    it("[Edge] T-MUT-AL-19-02: survived M と 'if (c > d) {' の survived M3 + それぞれに一致する E / E3 → unallowed が []、allowed が 2 件", () => {
+    it("[Edge] T-MUT-AL-19-02: survived M と 'if (c > d) {' の survived M3 + それぞれに一致する E / E3 → disallowed が []、allowed が 2 件", () => {
       const _m3 = _makeMutant({ line: 30, lineText: 'if (c > d) {' });
       const _e3 = _makeAllowEntry({ lineText: 'if (c > d) {' });
 
@@ -1001,7 +1001,7 @@ describe('matchAllowlist', () => {
         [_BASE_ENTRY, _e3],
       );
 
-      assertEquals(_result.unallowed, []);
+      assertEquals(_result.disallowed, []);
       assertEquals(_result.allowed, [_BASE_MUTANT, _m3]);
     });
 

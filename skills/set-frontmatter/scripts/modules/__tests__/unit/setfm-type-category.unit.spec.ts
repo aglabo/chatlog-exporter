@@ -21,6 +21,10 @@ import {
 } from '../../setfm-type-category.ts';
 
 // ─── Helpers
+import type {
+  CommandMockHandle,
+  DenoCommandLike,
+} from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   BaseMockCommand,
   installCommandMock,
@@ -28,13 +32,9 @@ import {
   makeFailMock,
   wrapClaudeJson,
 } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type {
-  CommandMockHandle,
-  DenoCommandLike,
-} from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import { useDefaultGlobalConfig } from '../../../../../_cle-libs/__tests__/helpers/global-config-setup.ts';
-import { makeLoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
 import type { LoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
+import { makeLoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
 import { ChatlogEntry } from '../../../../../_cle-libs/classes/ChatlogEntry.class.ts';
 import { ChatlogError } from '../../../../../_cle-libs/classes/ChatlogError.class.ts';
 import { GlobalConfig } from '../../../../../_cle-libs/classes/GlobalConfig.class.ts';

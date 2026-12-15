@@ -272,15 +272,16 @@ const _makeMetaEntry = (): ChatlogEntry => {
  * @param response - provider が返す AI 応答文字列
  * @returns `aiRunnerProvider` として渡す関数
  */
-const _makeCapturingRunner = (
-  captured: Partial<_Captured>,
-  response: string,
-): AiRunnerProvider =>
-(system, user) => {
-  captured.system = system;
-  captured.user = user;
-  return Promise.resolve(response);
-};
+const _makeCapturingRunner =
+  (
+    captured: Partial<_Captured>,
+    response: string,
+  ): AiRunnerProvider =>
+  (system, user) => {
+    captured.system = system;
+    captured.user = user;
+    return Promise.resolve(response);
+  };
 
 /**
  * 実テンプレートが読み込めていることを検査する。

@@ -57,6 +57,9 @@ const _TEST_IDS: Record<string, string> = {
   // 交絡のない素直なペア（基本動作の回帰検知）
   'normal-03-design-rationale-keep': 'T-FL-KDC-03',
   'normal-04-basic-discard': 'T-FL-KDC-04',
+  // 外部資料の解説・個人的なキャリア相談は KEEP とする（WHY が薄くてもユーザーに関わる重要な Q&A）
+  'normal-05-external-article-keep': 'T-FL-KDC-05',
+  'normal-06-career-resume-keep': 'T-FL-KDC-06',
 };
 
 // types
@@ -179,7 +182,7 @@ const _fixtures = await _loadFixtureInfos(FIXTURES_DIR);
  * 期待値と比べるだけの自己参照テスト）は削除済み。`runAI` 等の実装ロジックを経由しないため
  * 再追加しないこと。
  *
- * テスト ID 範囲: T-FL-KDC-01 〜 T-FL-KDC-04
+ * テスト ID 範囲: T-FL-KDC-01 〜 T-FL-KDC-06
  *
  * @see _SYSTEM_PROMPT
  * @see buildBatchPrompt

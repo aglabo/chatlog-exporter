@@ -110,14 +110,15 @@ const _makeRunnerStub = (outcome: TestRunOutcome): TestRunnerProvider => () => P
  * @param inner - 結果を返す runner スタブ (既定は `_SURVIVED` を返すスタブ)
  * @returns `TestRunnerProvider` 互換のスタブ
  */
-const _makeRecordingRunnerStub = (
-  calls: _RunnerCall[],
-  inner: TestRunnerProvider = _makeRunnerStub(_SURVIVED),
-): TestRunnerProvider =>
-(args: string[], options: TestRunOptions) => {
-  calls.push({ args: [...args], options });
-  return inner(args, options);
-};
+const _makeRecordingRunnerStub =
+  (
+    calls: _RunnerCall[],
+    inner: TestRunnerProvider = _makeRunnerStub(_SURVIVED),
+  ): TestRunnerProvider =>
+  (args: string[], options: TestRunOptions) => {
+    calls.push({ args: [...args], options });
+    return inner(args, options);
+  };
 
 /**
  * 1 回目の呼び出し中だけ `mutantPath` の変異体ファイルを空でないディレクトリに置き換え、

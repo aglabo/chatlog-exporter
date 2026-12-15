@@ -396,12 +396,17 @@ const _makeCache = async (
   status: StripCacheStatus = STRIP_CACHE_STATUSES.STRIPPED,
 ): Promise<ChatlogCache<StripCache>> => {
   const _yaml = seeded.map((key) => `${key}: { status: ${status}, rule: R-008 }`).join('\n');
-  const cache = new ChatlogCache<StripCache>(_CACHE_ROOT, '', { yaml: _yaml }, {
-    cache: {
-      mkdir: () => Promise.resolve(),
-      writeTextFile: () => Promise.resolve(),
+  const cache = new ChatlogCache<StripCache>(
+    _CACHE_ROOT,
+    '',
+    { yaml: _yaml },
+    {
+      cache: {
+        mkdir: () => Promise.resolve(),
+        writeTextFile: () => Promise.resolve(),
+      },
     },
-  });
+  );
   await cache.ready;
   return cache;
 };

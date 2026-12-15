@@ -194,14 +194,15 @@ const _makeSpawnStub =
  * @param inner - 子プロセスを作る spawn スタブ (省略時は終了コード 0 で即座に終了する子プロセス)
  * @returns `DenoSpawnProvider` 互換のスタブ
  */
-const _makeRecordingSpawnStub = (
-  calls: _SpawnCall[],
-  inner: DenoSpawnProvider = _makeSpawnStub({ code: 0, stdout: '', stderr: '' }),
-): DenoSpawnProvider =>
-(cmd: string, args: string[]) => {
-  calls.push({ cmd, args: [...args] });
-  return inner(cmd, args);
-};
+const _makeRecordingSpawnStub =
+  (
+    calls: _SpawnCall[],
+    inner: DenoSpawnProvider = _makeSpawnStub({ code: 0, stdout: '', stderr: '' }),
+  ): DenoSpawnProvider =>
+  (cmd: string, args: string[]) => {
+    calls.push({ cmd, args: [...args] });
+    return inner(cmd, args);
+  };
 
 /**
  * `kill` されるまで終了しない子プロセスを返す spawn スタブを作る。

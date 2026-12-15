@@ -186,7 +186,7 @@ const _defaultDeps = (store: { handler?: () => void }): MainDeps => ({
       leftovers: [],
       interrupted: false,
     }),
-  matchAllowlist: () => ({ allowed: [], unallowed: [], stale: [] }),
+  matchAllowlist: () => ({ allowed: [], disallowed: [], stale: [] }),
   readSource: () => Promise.resolve(FAKE_SOURCE_TEXT),
   writeReport: () => {},
   signals: {

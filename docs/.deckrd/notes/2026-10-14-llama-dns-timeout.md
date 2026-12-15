@@ -2,20 +2,27 @@
 
 ## Findings
 
-The supplied server log shows cancellations approximately 300 seconds apart:
-06:32.937 -> 11:32.938 -> 16:33.006. The committed configuration sets
-`timeoutMs: 300_000`; `runAI` aborts its HTTP request when that deadline expires.
+The server log shows cancellations about 300 seconds apart.
+They occur at the following times:
+
+```text
+06:32.937 -> 11:32.938 -> 16:33.006
+```
+
+The committed configuration sets
+`timeoutMs: 300_000`.
+`runAI` aborts its HTTP request when that deadline expires.
 The server is still evaluating prompts at 83–95 tokens/second when cancelled.
 The log contains prompt evaluation, not completed response generation.
-This strongly supports a client deadline as the cause of these cancellations;
-it does not establish the cause of a separate Windows DNS error (11001).
+This strongly suggests that a client deadline caused these cancellations.
+It does not explain a separate Windows DNS error (11001).
 
 A DNS failure occurs before connection establishment. A request already being
-processed by llama-server has passed name resolution. Correlating the exact
-client error timestamp and request with server logs is necessary to identify
-whether DNS failed on a subsequent request. Do not label the 300-second abort
-as a DNS failure, or treat a successful later health check as proof that DNS
-worked at the original failure time.
+processed by llama-server has passed name resolution. To tell whether DNS failed
+on a later request, match the client error with the server logs.
+Do not label the 300-second abort as a DNS failure.
+A successful later health check is not proof that DNS worked
+at the original failure time.
 
 ## Changes
 
@@ -25,30 +32,38 @@ worked at the original failure time.
 - Retry explicit DNS failures at most twice, after 1 and 2 seconds. The retries
   share the original deadline and external abort signal. Persistent failures
   retain the original cause chain and BackendUnavailable classification.
-- Do not retry TLS, TCP, generic fetch errors, HTTP responses or body-read
-  failures: the server may already have received the request.
+- Do not retry TLS, TCP or generic fetch errors.
+  Do not retry HTTP responses or body-read failures.
+  The server may already have received the request.
 - Distribution assets are regenerated from their source.
 
 ## Diagnostic option
 
 Set `aiLogLevel: "debug"` in the configuration used by the command. The default
-is `off`. Logs go to stderr and include a client request UUID, UTC timestamp,
-elapsed milliseconds, backend, total timeout, input character counts, endpoint
-origin (without userinfo or query), HTTP headers/status, body completion, DNS
-retry count/delay, and failure category. Prompt and response text are omitted.
+is `off`. Logs go to stderr and include:
+
+- client request UUID and UTC timestamp
+- elapsed milliseconds, backend and total timeout
+- input character counts
+- endpoint origin (without userinfo or query)
+- HTTP headers/status and body completion
+- DNS retry count/delay
+- failure category
+
+Prompt and response text are omitted.
 Existing error messages retain the underlying fetch cause chain. The UUID is
 client-local and is not llama-server's task ID.
 
 ## Verification on Windows / avalon
 
-Update the actual configuration used by the command, including `--config`
-overrides, to `timeoutMs: 600_000`. Check for command-specific timeout overrides.
-If a prompt still exceeds this budget, reduce the prompt/batch size or explicitly
-use `timeoutMs: 0`; do not automatically retry the same expensive request.
+Set `timeoutMs: 600_000` in the configuration the command actually uses.
+This includes `--config` overrides. Check for command-specific timeout overrides.
+If a prompt still exceeds this budget, reduce the prompt or batch size.
+Alternatively, explicitly use `timeoutMs: 0`.
+Do not automatically retry the same expensive request.
 
-To isolate LAN name resolution, temporarily use
-`llamaEndpoint: "http://192.168.14.108:8080/"` after confirming that avalon still
-has that address. Reserve the address via DHCP before making this permanent.
+To isolate LAN name resolution, first confirm that avalon still has its address.
+Then temporarily use `llamaEndpoint: "http://192.168.14.108:8080/"`. Reserve the address via DHCP before making this permanent.
 At the time of failure, capture both:
 
 ```powershell

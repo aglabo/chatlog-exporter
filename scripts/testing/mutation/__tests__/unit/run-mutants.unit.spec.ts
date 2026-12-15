@@ -164,14 +164,15 @@ const _makeAbortingRunnerStub = (ctl: AbortController, abortAt: number): TestRun
  * @param inner - 結果を返す runner スタブ (既定は `_SURVIVED` を返すスタブ)
  * @returns `TestRunnerProvider` 互換のスタブ
  */
-const _makeRecordingRunnerStub = (
-  calls: _RunnerCall[],
-  inner: TestRunnerProvider = _makeRunnerStub(_SURVIVED),
-): TestRunnerProvider =>
-(args: string[], options: TestRunOptions) => {
-  calls.push({ args: [...args], options });
-  return inner(args, options);
-};
+const _makeRecordingRunnerStub =
+  (
+    calls: _RunnerCall[],
+    inner: TestRunnerProvider = _makeRunnerStub(_SURVIVED),
+  ): TestRunnerProvider =>
+  (args: string[], options: TestRunOptions) => {
+    calls.push({ args: [...args], options });
+    return inner(args, options);
+  };
 
 /**
  * n 回目 (n >= 2) の呼び出し時に、直前の番号 (n - 1) の変異体ファイルと一時設定が存在するかを記録し、

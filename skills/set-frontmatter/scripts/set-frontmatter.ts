@@ -47,8 +47,8 @@ import { filterWriteEntry, phaseWrite } from './phases/phase-write.ts';
 // types
 import { buildConfig } from './modules/setfm-config.ts';
 import { loadAllEntries } from './modules/setfm-entry-loader.ts';
-import { SETFM_CACHE_STATUSES } from './types/cache.const.type.ts';
 import type { SetfmCacheStatus } from './types/cache.const.type.ts';
+import { SETFM_CACHE_STATUSES } from './types/cache.const.type.ts';
 import type { SetfmCache } from './types/cache.types.ts';
 // types
 import type { Stats } from './types/phase.types.ts';

@@ -122,7 +122,7 @@ export type AllowlistMatch = {
   /** 許容済みの生存変異体。 */
   allowed: Mutant[];
   /** 未許容の生存変異体。 */
-  unallowed: Mutant[];
+  disallowed: Mutant[];
   /** 生成されたどの変異体にも一致しない古いエントリ。 */
   stale: AllowlistEntry[];
 };

@@ -187,15 +187,20 @@ const _makeCache = async (
   const written: string[] = [];
   const _yaml = seeded.map((key) => `${key}: { status: ${seededStatus}, rule: R-008 }`).join('\n');
 
-  const cache = new ChatlogCache<StripCache>(_CACHE_ROOT, '', { yaml: _yaml }, {
-    cache: {
-      mkdir: () => Promise.resolve(),
-      writeTextFile: (path: string) => {
-        written.push(path);
-        return Promise.resolve();
+  const cache = new ChatlogCache<StripCache>(
+    _CACHE_ROOT,
+    '',
+    { yaml: _yaml },
+    {
+      cache: {
+        mkdir: () => Promise.resolve(),
+        writeTextFile: (path: string) => {
+          written.push(path);
+          return Promise.resolve();
+        },
       },
     },
-  });
+  );
   await cache.ready;
   return { cache, written };
 };
@@ -210,12 +215,17 @@ const _makeCache = async (
  * @returns 書き込みが常に throw する初期化済みキャッシュ
  */
 const _makeFailingCache = async (): Promise<{ cache: ChatlogCache<StripCache> }> => {
-  const cache = new ChatlogCache<StripCache>(_CACHE_ROOT, '', { yaml: '' }, {
-    cache: {
-      mkdir: () => Promise.resolve(),
-      writeTextFile: () => Promise.reject(new Error(_CACHE_WRITE_FAILURE)),
+  const cache = new ChatlogCache<StripCache>(
+    _CACHE_ROOT,
+    '',
+    { yaml: '' },
+    {
+      cache: {
+        mkdir: () => Promise.resolve(),
+        writeTextFile: () => Promise.reject(new Error(_CACHE_WRITE_FAILURE)),
+      },
     },
-  });
+  );
   await cache.ready;
   return { cache };
 };

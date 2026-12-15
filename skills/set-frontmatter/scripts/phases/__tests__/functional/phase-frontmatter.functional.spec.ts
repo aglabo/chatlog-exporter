@@ -239,15 +239,16 @@ const _makeFullGenerateStub =
  *
  * @returns generateProvider 互換の非同期関数
  */
-const _makeFailGenerateStub = (_counter: { count: number }) =>
-(
-  _e: ChatlogEntry,
-  _max: number,
-  _dics: Dics,
-  _prompts: Prompts,
-): Promise<boolean> => {
-  return Promise.resolve(false);
-};
+const _makeFailGenerateStub =
+  (_counter: { count: number }) =>
+  (
+    _e: ChatlogEntry,
+    _max: number,
+    _dics: Dics,
+    _prompts: Prompts,
+  ): Promise<boolean> => {
+    return Promise.resolve(false);
+  };
 
 // ─── Tests
 

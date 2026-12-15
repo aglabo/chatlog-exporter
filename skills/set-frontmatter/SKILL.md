@@ -41,12 +41,13 @@ allowed-tools: Bash, Glob
 - `--config <file>` → GlobalConfig ファイルのパス (そのまま転送)
 - `--debug` / `--no-debug` / `--review` → そのまま転送
 
-> 値を取るオプション (`--input-dir` / `--output-dir` / `--model` / `--concurrency` / `--dics` /
-> `--prompts` / `--cache-dir` / `--config`) は、直後の引数を値として一緒に転送する。
+> 値を取るオプションは、直後の引数を値として一緒に転送する。
+> 対象は `--input-dir` / `--output-dir` / `--model` / `--concurrency` / `--dics` /
+> `--prompts` / `--cache-dir` / `--config`。
 > 値が `/` を含んでもパス指定 (位置引数) として扱わない。
 > 一覧にない `--` オプションも解釈・削除せずそのまま転送し、判定はスクリプトに委ねる
 > (未知のオプションはスクリプトが `UnknownOption` エラーにする)。
-
+>
 > 注意: `project` を引数として指定することはできない。
 > プロジェクト名の位置引数は存在せず、渡すと `UnknownPositional` エラーで異常終了する。
 > プロジェクト単位で処理したい場合は、そのディレクトリを `--input-dir` に渡す。
@@ -265,9 +266,9 @@ AI を呼び出す前に実行全体を中断する。`--dry-run` / `--no-review
 
 ## 旧形式プロンプトテンプレートの警告
 
-`meta.yaml` / `review.yaml` の辞書由来プレースホルダ (`${topic_list}` / `${tags_list}` 等) は、
-プロンプトキャッシュを効かせるため `system` 節で描画する。`setup-chatlogs` は既存の
-`.config/chatlog-exporter/` を上書きしないため、スキルだけ更新した環境には、これらが `user` 節に残る旧形式が残りうる。
+`meta.yaml` / `review.yaml` の辞書由来プレースホルダは `system` 節で描画する。
+対象は `${topic_list}` / `${tags_list}` 等で、目的はプロンプトキャッシュを効かせることにある。`setup-chatlogs` は既存の
+`.config/chatlog-exporter/` を上書きしない。そのため、スキルだけ更新した環境には、これらを `user` 節に置く旧形式が残りうる。
 
 旧形式でも処理は失敗しないが、キャッシュが効かず遅いまま動く。そのため起動時に次の警告を出す。
 
@@ -318,7 +319,12 @@ llamaEndpoint: "http://avalon:8080/"
 
 ## 関連スキル
 
-基本ワークフロー: `export-chatlogs` → `filter-chatlogs` → `normalize-chatlogs` → `filter-chatlogs` (2 回目) → `classify-chatlogs` → `set-frontmatter`
+基本ワークフロー:
+
+```text
+export-chatlogs → filter-chatlogs → normalize-chatlogs
+  → filter-chatlogs (2 回目) → classify-chatlogs → set-frontmatter
+```
 
 - `/export-chatlogs` — ChatLog のエクスポート
 - `/filter-chatlogs` — 低価値 ChatLog のフィルタリング

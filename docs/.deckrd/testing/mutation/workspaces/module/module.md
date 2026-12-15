@@ -18,17 +18,17 @@ owns:
 
 ## テスト対象の略語
 
-| 略語 | 対象              |
-| ---- | ----------------- |
-| `GM` | `generateMutants` |
-| `RT` | `resolveTargets` |
-| `SM` | `applyMutant` / `toMutantPath` / `toMutationConfigPath` / `buildMutationConfig` |
-| `CO` | `stripAnsi` / `parseSummary` / `classifyOutcome` |
-| `AL` | `loadAllowlist` / `matchAllowlist` |
-| `RP` | `formatReport` / `decideExitCode` |
-| `RD` | `runDenoTest` (integration は `RDI`) |
-| `RS` | `acquireLock` / `releaseLock` / `sweepArtifacts` / `hashSources` / `detectDrift` / `removeArtifacts` |
-| `BL` | `runBaseline` |
-| `RM` | `runMutants` |
-| `MT` | `parseMutateArgs` / `main` (mutate-tester) |
-| `MTI` | `runMutants` integration |
+| 略語  | 対象                                                                                                 |
+| ----- | ---------------------------------------------------------------------------------------------------- |
+| `GM`  | `generateMutants`                                                                                    |
+| `RT`  | `resolveTargets`                                                                                     |
+| `SM`  | `applyMutant` / `toMutantPath` / `toMutationConfigPath` / `buildMutationConfig`                      |
+| `CO`  | `stripAnsi` / `parseSummary` / `classifyOutcome`                                                     |
+| `AL`  | `loadAllowlist` / `matchAllowlist`                                                                   |
+| `RP`  | `formatReport` / `decideExitCode`                                                                    |
+| `RD`  | `runDenoTest` (integration は `RDI`)                                                                 |
+| `RS`  | `acquireLock` / `releaseLock` / `sweepArtifacts` / `hashSources` / `detectDrift` / `removeArtifacts` |
+| `BL`  | `runBaseline`                                                                                        |
+| `RM`  | `runMutants`                                                                                         |
+| `MT`  | `parseMutateArgs` / `main` (mutate-tester)                                                           |
+| `MTI` | `runMutants` integration                                                                             |

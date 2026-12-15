@@ -13,6 +13,7 @@ import { afterEach, describe, it } from '@std/testing/bdd';
 import { assertNull } from '../../../../_cle-libs/__tests__/helpers/assert.ts';
 
 // test helpers
+import type { CommandMockHandle } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   installCommandMock,
   makeClaudeJsonMock,
@@ -21,7 +22,6 @@ import {
   makeSuccessMock,
   wrapClaudeJson,
 } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type { CommandMockHandle } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 
 // test target
 import { segmentChatlogs } from '../../modules/segment-ai.ts';

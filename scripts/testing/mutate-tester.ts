@@ -394,7 +394,7 @@ const _buildRunReport = (
  * @returns 判定 0 件で中断を明示するレポートの入力
  */
 const _interruptedReport = (drift: string[]): MutationRunReport =>
-  _buildRunReport([], _emptyRun(), { allowed: [], unallowed: [], stale: [] }, drift, true);
+  _buildRunReport([], _emptyRun(), { allowed: [], disallowed: [], stale: [] }, drift, true);
 
 /**
  * ハッシュ記録を終える前の中断の検査点。SIGINT を受けていれば判定 0 件の中断レポートを書き出す (execution R-227)。
