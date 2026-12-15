@@ -10,18 +10,18 @@
 set -u
 
 # Windows 版 jq は改行を CRLF で書き出す。行継続と区切りの判定が壊れるので CR を落とす
-_cmd=$(jq -r '.tool_input.command // ""' 2>/dev/null | tr -d '\r')
+_cmd=$(jq -r '.tool_input.command // ""' 2> /dev/null | tr -d '\r')
 [ -n "$_cmd" ] || exit 0
 
 # このフックは Bash ツール呼び出しのたびに走る。走査に入る前に安価に振り落とす。
 # 語の並びは見ない。引用符や行継続を挟んだ形を取りこぼさないため、部分一致だけで判定する
 case "$_cmd" in
-*bd*) ;;
-*) exit 0 ;;
+  *bd*) ;;
+  *) exit 0 ;;
 esac
 case "$_cmd" in
-*create* | *new*) ;;
-*) exit 0 ;;
+  *create* | *new*) ;;
+  *) exit 0 ;;
 esac
 
 # 巨大な入力は走査コストが跳ねる。jq 失敗時と同じく素通しする
@@ -53,14 +53,14 @@ _check_segment() {
   for ((i = k + 2; i < n; i++)); do
     t=${_tokens[i]%%=*}
     case "$t" in
-    # batch / preview forms carry their parents elsewhere (or write nothing)
-    --dry-run | --graph | --file | -f | -h | --help) return 0 ;;
-    --parent | --external-ref)
-      # --parent=x なら値を持つ。素の --parent は後続トークンが値
-      if [ "${_tokens[i]}" != "$t" ] || [ $((i + 1)) -lt "$n" ]; then
-        return 0
-      fi
-      ;;
+      # batch / preview forms carry their parents elsewhere (or write nothing)
+      --dry-run | --graph | --file | -f | -h | --help) return 0 ;;
+      --parent | --external-ref)
+        # --parent=x なら値を持つ。素の --parent は後続トークンが値
+        if [ "${_tokens[i]}" != "$t" ] || [ $((i + 1)) -lt "$n" ]; then
+          return 0
+        fi
+        ;;
     esac
   done
 
@@ -88,7 +88,7 @@ _build_line_index() {
   [ "$_index_built" -eq 0 ] || return 0
   _index_built=1
   local line detab pos=0 lines=()
-  readarray -t lines <<<"$_cmd"
+  readarray -t lines <<< "$_cmd"
   for line in "${lines[@]}"; do
     detab=${line#"${line%%[!$'\t']*}"}
     [ -z "$line" ] || _line_pos["$line"]=$pos
@@ -115,10 +115,10 @@ _push_heredoc() {
   while :; do
     c=${_cmd:_i:1}
     case "$c" in
-    '' | ' ' | $'\t' | $'\n' | ';' | '&' | '|' | '<' | '>') break ;;
-    # <<'EOF' と <<EOF は同じデリミタ。引用符とエスケープは剥がす
-    "'" | '"' | "$_BS") ;;
-    *) delim+=$c ;;
+      '' | ' ' | $'\t' | $'\n' | ';' | '&' | '|' | '<' | '>') break ;;
+      # <<'EOF' と <<EOF は同じデリミタ。引用符とエスケープは剥がす
+      "'" | '"' | "$_BS") ;;
+      *) delim+=$c ;;
     esac
     _i=$((_i + 1))
   done
@@ -195,63 +195,63 @@ while [ "$_i" -lt "$_len" ]; do
     fi
   else
     case "$_c" in
-    "'" | '"')
-      _quote=$_c
-      _has=1
-      ;;
-    ' ' | $'\t')
-      [ "$_has" -eq 0 ] || _tokens+=("$_tok")
-      _tok=''
-      _has=0
-      ;;
-    $'\n')
-      [ "$_has" -eq 0 ] || _tokens+=("$_tok")
-      _tok=''
-      _has=0
-      _check_segment "${_cmd:_start:_i-_start}"
-      _tokens=()
-      _start=$((_i + 1))
-      # heredoc 本文が始まるのは改行の後だけ。; や | で発火させてはならない
-      [ "${#_hd_delims[@]}" -eq 0 ] || _skip_heredoc_bodies
-      ;;
-    ';' | '&' | '|')
-      [ "$_has" -eq 0 ] || _tokens+=("$_tok")
-      _tok=''
-      _has=0
-      _check_segment "${_cmd:_start:_i-_start}"
-      _tokens=()
-      _start=$((_i + 1))
-      ;;
-    '#')
-      # コメントは語の開始位置にある `#` だけ。語中の `#` はリテラル
-      # (`16#ff` / `${var#pat}` / URL のフラグメント)。
-      # _has=0 は「ここから語が始まる」= 入力先頭・空白・タブ・改行・`;`・`&`・`|` の直後
-      # と一致する。加えて `\` + 改行で継ぎ足した語の途中 (`echo x\` 改行 `#foo`) では
-      # _has=1 が立つのでコメントにならない。bash の規則どおりで、迷う形は検査側に残る。
-      # この分岐が `<` より前に来るため、コメント内の `<<` は heredoc として積まれない
-      if [ "$_has" -eq 0 ]; then
-        _skip_comment
-      else
-        _tok+=$_c
-      fi
-      ;;
-    '<')
-      # herestring <<< は heredoc ではない。`<` 単体は通常のリダイレクト
-      if [ "${_cmd:_i+1:2}" = '<<' ]; then
-        _i=$((_i + 2))
-        _tok+='<<<'
+      "'" | '"')
+        _quote=$_c
         _has=1
-      elif [ "${_cmd:_i+1:1}" = '<' ] && _push_heredoc; then
-        : # heredoc としてキューに積んだ。トークンには何も残さない
-      else
+        ;;
+      ' ' | $'\t')
+        [ "$_has" -eq 0 ] || _tokens+=("$_tok")
+        _tok=''
+        _has=0
+        ;;
+      $'\n')
+        [ "$_has" -eq 0 ] || _tokens+=("$_tok")
+        _tok=''
+        _has=0
+        _check_segment "${_cmd:_start:_i-_start}"
+        _tokens=()
+        _start=$((_i + 1))
+        # heredoc 本文が始まるのは改行の後だけ。; や | で発火させてはならない
+        [ "${#_hd_delims[@]}" -eq 0 ] || _skip_heredoc_bodies
+        ;;
+      ';' | '&' | '|')
+        [ "$_has" -eq 0 ] || _tokens+=("$_tok")
+        _tok=''
+        _has=0
+        _check_segment "${_cmd:_start:_i-_start}"
+        _tokens=()
+        _start=$((_i + 1))
+        ;;
+      '#')
+        # コメントは語の開始位置にある `#` だけ。語中の `#` はリテラル
+        # (`16#ff` / `${var#pat}` / URL のフラグメント)。
+        # _has=0 は「ここから語が始まる」= 入力先頭・空白・タブ・改行・`;`・`&`・`|` の直後
+        # と一致する。加えて `\` + 改行で継ぎ足した語の途中 (`echo x\` 改行 `#foo`) では
+        # _has=1 が立つのでコメントにならない。bash の規則どおりで、迷う形は検査側に残る。
+        # この分岐が `<` より前に来るため、コメント内の `<<` は heredoc として積まれない
+        if [ "$_has" -eq 0 ]; then
+          _skip_comment
+        else
+          _tok+=$_c
+        fi
+        ;;
+      '<')
+        # herestring <<< は heredoc ではない。`<` 単体は通常のリダイレクト
+        if [ "${_cmd:_i+1:2}" = '<<' ]; then
+          _i=$((_i + 2))
+          _tok+='<<<'
+          _has=1
+        elif [ "${_cmd:_i+1:1}" = '<' ] && _push_heredoc; then
+          : # heredoc としてキューに積んだ。トークンには何も残さない
+        else
+          _tok+=$_c
+          _has=1
+        fi
+        ;;
+      *)
         _tok+=$_c
         _has=1
-      fi
-      ;;
-    *)
-      _tok+=$_c
-      _has=1
-      ;;
+        ;;
     esac
   fi
 
@@ -263,7 +263,7 @@ _check_segment "${_cmd:_start}"
 
 [ -n "$_bad" ] || exit 0
 
-cat >&2 <<EOF
+cat >&2 << EOF
 beads 起票規約違反: 親の指定がない bd create を止めました (.claude/rules/beads-rules/beads-rule-issue.md)。
 
 ${_bad}
