@@ -34,6 +34,7 @@ jobs:
       contents: read
     defaults:
       run:
+        shell: bash
         working-directory: aglabo.github.io
     steps:
       - name: Checkout repository
