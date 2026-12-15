@@ -8,6 +8,7 @@ based-on: implementation.md v1.7.1
 ---
 
 <!-- cspell:words qwen llamacpp -->
+<!-- cspell:ignore ttile -->
 <!-- textlint-disable
   ja-technical-writing/sentence-length,
   ja-technical-writing/no-doubled-joshi,
