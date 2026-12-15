@@ -49,7 +49,8 @@ Every dictionary is a YAML file. Each top-level key is one entry, and the key is
 | `desc`  | A human-readable description.                                                                                       |
 | `rules` | Hints for borderline cases: `when` (applies), `not` (does not apply), and in some dictionaries `while` and `where`. |
 
-Lines starting with `#` are comments. The comments at the top of each shipped dictionary explain its design and selection rules; read them before editing.
+Lines starting with `#` are comments.
+The comments at the top of each shipped dictionary explain its design and selection rules; read them before editing.
 
 ## projects.dic
 
@@ -138,7 +139,8 @@ Defines `tags`. Keys are written as `<namespace>/<value>`, for example `ai/claud
   and tells it which aspect the tag records: `ai/` for AI models, `lang/` for languages, `tool/` for tools, and so on.
 - Only the keys reach the AI, so **the key itself must be self-explanatory**.
   `def`, `desc`, `rules`, and the `namespace:` field are notes for humans and are not sent.
-- Add tags for the tools, languages, and environments you actually use. Avoid tags that would apply to every log; they carry no information.
+- Add tags for the tools, languages, and environments you actually use.
+  Avoid tags that would apply to every log; they carry no information.
 
 ### namespaces.dic
 
@@ -161,7 +163,9 @@ When you add a new namespace, add it here as well so the set of namespaces stays
   - The files set-frontmatter wrote to its output directory (`--output-dir`).
     A completed output file marks its log as written again, even after `fm-cache/` is deleted.
 - A YAML syntax error stops the skill. Check indentation after editing.
-- To check the effect, run the skill on a small set of logs first. set-frontmatter has `--dry-run`, but it does not call the AI, so it shows the target files rather than the chosen values.
+- To check the effect, run the skill on a small set of logs first.
+  set-frontmatter has `--dry-run`, but it does not call the AI,
+  so it shows the target files rather than the chosen values.
 
 :::warning
 `/setup-chatlogs --force` replaces the dictionaries with the shipped ones. Keep a copy, or commit them, before running it.
