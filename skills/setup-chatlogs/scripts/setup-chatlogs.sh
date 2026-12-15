@@ -38,12 +38,12 @@ readonly DEPLOY_ENTRIES=(
 copy_entry() {
   local src="$1" dest="$2" force="$3"
 
-  if [[ ! -e "$src" ]]; then
+  if [[ ! -e $src ]]; then
     echo "Error: source not found: $src" >&2
     return 1
   fi
 
-  if [[ -z "$force" ]] && [[ -e "$dest" ]]; then
+  if [[ -z $force ]] && [[ -e $dest ]]; then
     echo "Skipped (exists): $dest"
     return 0
   fi
@@ -57,7 +57,7 @@ copy_entry() {
   #
   # A dangling symlink is the one destination -e reports as absent while cp still
   # refuses to write through it, so it is cleared too.
-  if [[ -n "$force" ]] || [[ -L "$dest" ]]; then
+  if [[ -n $force ]] || [[ -L $dest ]]; then
     rm -rf "$dest"
   fi
   cp -r "$src" "$dest"
@@ -78,9 +78,9 @@ assert_sources_exist() {
   local entry src
 
   for entry in "${DEPLOY_ENTRIES[@]}"; do
-    IFS='|' read -r src _ <<<"$entry"
+    IFS='|' read -r src _ <<< "$entry"
     src="${skill_root}/${src}"
-    if [[ ! -e "$src" ]]; then
+    if [[ ! -e $src ]]; then
       echo "Error: source not found: $src" >&2
       return 1
     fi
@@ -140,7 +140,7 @@ resolve_skills_dir() {
 resolve_dest_base() {
   local src="$1" target_dir="$2" skills_dir="$3"
 
-  if [[ "$src" == "assets/_cle-libs" ]]; then
+  if [[ $src == "assets/_cle-libs" ]]; then
     echo "$skills_dir"
   else
     echo "$target_dir"
@@ -176,7 +176,7 @@ resolve_dest_base() {
 assert_dest_not_development_tree() {
   local dest="$1" force="$2"
 
-  [[ -n "$force" ]] || return 0
+  [[ -n $force ]] || return 0
   [[ -d "${dest}/__tests__" ]] || return 0
 
   echo "Error: ${dest} holds __tests__/, so it is the chatlog-exporter development" >&2
@@ -204,7 +204,7 @@ run_setup() {
   assert_sources_exist "$skill_root" || return 1
 
   for entry in "${DEPLOY_ENTRIES[@]}"; do
-    IFS='|' read -r src dest <<<"$entry"
+    IFS='|' read -r src dest <<< "$entry"
     base_dir="$(resolve_dest_base "$src" "$target_dir" "$skills_dir")"
     copy_entry "${skill_root}/${src}" "${base_dir}/${dest}" "$force" || return 1
   done
@@ -213,7 +213,7 @@ run_setup() {
 ##
 # @description Print usage to stdout
 usage() {
-  cat <<'EOF'
+  cat << 'EOF'
 Usage: bash skills/setup-chatlogs/scripts/setup-chatlogs.sh [--force] [--help]
 
 Deploys the chatlog-exporter configuration into the current directory and the
@@ -256,20 +256,20 @@ parse_args() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-    --force) force=true ;;
-    --help)
-      echo "help"
-      return 0
-      ;;
-    *)
-      echo "Error: unknown option: $1" >&2
-      return 1
-      ;;
+      --force) force=true ;;
+      --help)
+        echo "help"
+        return 0
+        ;;
+      *)
+        echo "Error: unknown option: $1" >&2
+        return 1
+        ;;
     esac
     shift
   done
 
-  if [[ "$force" == "true" ]]; then
+  if [[ $force == "true" ]]; then
     echo "force"
   else
     echo ""
@@ -289,7 +289,7 @@ main() {
     return 1
   fi
 
-  if [[ "$force" == "help" ]]; then
+  if [[ $force == "help" ]]; then
     usage
     return 0
   fi
@@ -306,6 +306,6 @@ main() {
 }
 
 # Only run when executed directly, so tests can source this file for its functions.
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
   main "$@"
 fi
