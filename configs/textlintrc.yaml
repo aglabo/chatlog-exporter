@@ -1,4 +1,4 @@
-# src: ./configs/textlintrc.yaml
+# src: configs/textlintrc.yaml
 # @(#) : textlint configuration for Japanese text linting
 #
 # Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
@@ -6,7 +6,8 @@
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
 
-plugins: {}
+plugins:
+  mdx: true
 filters:
   comments: true
   allowlist:
@@ -19,11 +20,10 @@ rules:
     max-kanji-continuous-len:
       max: 8
       allow: []
-    no-mix-dearu-desumasu: {
-      "preferInHeader": "である",
-      "preferInBody": "ですます",
-      "preferInList": "",
-    }
+    no-mix-dearu-desumasu:
+      preferInHeader: "である"
+      preferInBody: "ですます"
+      preferInList: ""
     no-exclamation-question-mark: false
     ja-no-mixed-period:
       allowPeriodMarks:
