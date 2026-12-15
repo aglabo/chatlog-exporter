@@ -24,6 +24,7 @@ import { main } from '../../classify-chatlogs.ts';
 
 // --- Helpers
 // mocks
+import type { CommandMockHandle } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   installCommandMock,
   makeClaudeJsonMock,
@@ -31,7 +32,6 @@ import {
   makeFailMock,
   makeSuccessMock,
 } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type { CommandMockHandle } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 // logger stub
 import type { LoggerStub } from '../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
 import { makeLoggerStub } from '../../../../_cle-libs/__tests__/helpers/logger-stub.ts';

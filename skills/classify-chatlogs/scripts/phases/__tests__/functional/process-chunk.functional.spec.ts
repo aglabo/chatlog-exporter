@@ -87,14 +87,15 @@ const _rawRunner = (raw: string): AiRunnerProvider => () => Promise.resolve(raw)
  * @param captured - 受け取った `options` の蓄積先
  * @param respond - 応答を返す関数。省略時は空配列応答 `'[]'` を返す
  */
-const _makeCapturingRunner = (
-  captured: (RunAIOptions | undefined)[],
-  respond: () => Promise<string> = () => Promise.resolve('[]'),
-): AiRunnerProvider =>
-(_system, _user, options) => {
-  captured.push(options);
-  return respond();
-};
+const _makeCapturingRunner =
+  (
+    captured: (RunAIOptions | undefined)[],
+    respond: () => Promise<string> = () => Promise.resolve('[]'),
+  ): AiRunnerProvider =>
+  (_system, _user, options) => {
+    captured.push(options);
+    return respond();
+  };
 
 // ─── Tests
 
