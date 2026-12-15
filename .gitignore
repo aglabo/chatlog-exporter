@@ -189,5 +189,6 @@ thumbs.db
 **/.pnpm-store/
 
 # Beads / Dolt files (added by bd init)
-!beads/
-!beads/**/SKILL.md
+!.beads/
+!.beads/**/SKILL.md
+!.beads/issues.jsonl
