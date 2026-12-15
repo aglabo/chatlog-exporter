@@ -50,9 +50,9 @@ chatlog-exporter 固有の差分を定める。
 
 次の優先順で配置する。上の位置に置けるなら、下には置かない。
 
-1. **使用する `describe` の中** — 1 つの `describe` からしか参照しないケース配列は、
+1. 使用する `describe` の中 — 1 つの `describe` からしか参照しないケース配列は、
    その `describe` の中、ループの直前に `const` で置く
-2. **Internal Helpers** — 複数の `describe` から参照する配列、ケースの型、ヘルパー関数・fake は
+2. Internal Helpers — 複数の `describe` から参照する配列、ケースの型、ヘルパー関数・fake は
    Internal Helpers (2 章グループ 4) に置く
 
 ```typescript
