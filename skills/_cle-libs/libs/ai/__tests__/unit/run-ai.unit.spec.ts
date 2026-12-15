@@ -24,8 +24,8 @@ import { afterEach, beforeEach, describe, it } from '@std/testing/bdd';
 import { stub } from '@std/testing/mock';
 
 // ─── Test target
-import { _buildCommand, _composeStdinInput, buildValidModelsMessage, runAI } from '../../run-ai.ts';
 import type { RunAIOptions } from '../../run-ai.ts';
+import { _buildCommand, _composeStdinInput, buildValidModelsMessage, runAI } from '../../run-ai.ts';
 
 // ─── Helpers
 import { ChatlogError } from '../../../../classes/ChatlogError.class.ts';
@@ -151,20 +151,21 @@ const _makeLateRejectingCommandStub = (delayMs: number) => {
  * @param onCall - 呼び出しを記録した直後に呼ぶフック
  * @returns 注入用の `FetchProvider`
  */
-const _abortAwareFetch = (
-  calls: { input: string | URL | Request; init?: RequestInit }[],
-  onCall?: () => void,
-): FetchProvider =>
-(input, init) => {
-  calls.push({ input, init });
-  onCall?.();
-  const _signal = init?.signal;
-  if (!_signal) { return Promise.reject(new Error('signal not passed')); }
-  if (_signal.aborted) { return Promise.reject(_signal.reason); }
-  return new Promise<Response>((_resolve, reject) => {
-    _signal.addEventListener('abort', () => reject(_signal.reason), { once: true });
-  });
-};
+const _abortAwareFetch =
+  (
+    calls: { input: string | URL | Request; init?: RequestInit }[],
+    onCall?: () => void,
+  ): FetchProvider =>
+  (input, init) => {
+    calls.push({ input, init });
+    onCall?.();
+    const _signal = init?.signal;
+    if (!_signal) { return Promise.reject(new Error('signal not passed')); }
+    if (_signal.aborted) { return Promise.reject(_signal.reason); }
+    return new Promise<Response>((_resolve, reject) => {
+      _signal.addEventListener('abort', () => reject(_signal.reason), { once: true });
+    });
+  };
 
 // constants
 /** llama 経路へ渡す最小の出力契約。`buildLlamaRequest` は契約必須のため、fetch へ到達しうる Case はこれを渡す。 */
