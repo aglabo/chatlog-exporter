@@ -138,6 +138,20 @@ software-development:
       - 開発環境・ツールの導入や設定が主目的（dev-tooling で分類）
       - レトロPC・ゲーム機向けのプログラミング（retro-game で分類）
 
+kallr:
+  def: A cross-platform notification app (Windows CLI/PWA, Android), formerly named Keneek
+  category: development
+  desc: 通知アプリ Kallr（旧名 Keneek）。Windows の CLI / PWA / localhost Web サーバ・Android 展開、通知 ID・マシン ID 設計、Mini Reminder との連携、仕様書・実装計画（deckrd 管理）、名前・発音の決定
+  rules:
+    when:
+      - Kallr / Keneek（旧名）の仕様・設計・実装計画・名前や発音の決定に関するログ
+      - Kallr の Windows 版（C++ / C# / Flutter / PWA）・Android 展開・通知 ID / マシン ID 設計に関するログ
+      - Kallr の specifications / endpoints 仕様書のレビュー・改訂に関するログ
+      - Keneek Core API Contract（docs/.deckrd/keneek-core/api-contract）の DR・requirements・endpoints / governance / errors 仕様のレビュー・下書き・改訂に関するログ
+      - 通知の二重登録・冪等性・バッチ登録・二層 ID など Kallr の API 設計判断を決める DR のログ
+    not:
+      - Kallr を題材にしただけの deckrd・chatlog-exporter 自体のスキル・ツール改修（それぞれで分類）
+
 # ── インフラ・自宅サーバ ─────────────────────────────────
 
 homelab:
@@ -325,6 +339,20 @@ ai-characters:
       - キャラクターとの会話・ロールプレイ本体のセッション（roleplay で分類）
       - Logrs による宣言 DSL 化の設計（Logrs で分類）
       - キャラクターと無関係なプロンプトの動作確認（sandbox-chatgpt で分類）
+
+# ── キャリア・就職活動 ───────────────────────────────────
+
+career:
+  def: Job hunting and career activities such as recruiting emails, take-home assignments, application documents, and job postings
+  category: writing
+  desc: 就職・転職活動。採用メール（CloudCrane 等）の翻訳・解説、採用課題の方針と提出文のレビュー、求人票（wellfound 等）の分析、不合格通知の振り返り、職務経歴書・ポートフォリオ戦略
+  rules:
+    when:
+      - 採用選考・選考課題・不合格通知・応募メールの翻訳や解説に関するログ
+      - 求人票の分析・応募判断・志望動機や提出文のレビューに関するログ
+      - 職務経歴書・ポートフォリオ戦略・面接対策（採用担当者視点のレビュー含む）に関するログ
+    not:
+      - 課題として作るアプリそのものの設計・実装の詳細（software-development または該当プロジェクトで分類）
 
 # ── 趣味・レトロ ─────────────────────────────────────────
 
