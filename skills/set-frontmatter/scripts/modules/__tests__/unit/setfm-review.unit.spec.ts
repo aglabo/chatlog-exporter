@@ -17,6 +17,10 @@ import { afterEach, describe, it } from '@std/testing/bdd';
 import { buildReviewOutputContract, reviewFrontmatter } from '../../setfm-review.ts';
 
 // ─── Helpers
+import type {
+  CommandMockHandle,
+  DenoCommandLike,
+} from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   BaseMockCommand,
   installCommandMock,
@@ -24,10 +28,6 @@ import {
   makeFailMock,
   makeFirstNFailMock,
   wrapClaudeJson,
-} from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type {
-  CommandMockHandle,
-  DenoCommandLike,
 } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import { useDefaultGlobalConfig } from '../../../../../_cle-libs/__tests__/helpers/global-config-setup.ts';
 import { ChatlogEntry } from '../../../../../_cle-libs/classes/ChatlogEntry.class.ts';
@@ -758,10 +758,10 @@ describe('reviewFrontmatter', () => {
 
       const _leaked = ['type', 'category', 'date', 'session_id', 'project', 'slug']
         .filter((key) => _user.split('\n').some((line) => line.startsWith(`${key}:`)));
-      assertEquals({ leaked: _leaked, startsWithDelimiter: _user.startsWith('---') }, {
-        leaked: [],
-        startsWithDelimiter: false,
-      });
+      assertEquals(
+        { leaked: _leaked, startsWithDelimiter: _user.startsWith('---') },
+        { leaked: [], startsWithDelimiter: false },
+      );
     });
 
     it('[Edge] T-SF-RV-21-03: topics / tags を持たない entry → result_yaml は title 行 + 閉じ区切りだけになる', async () => {

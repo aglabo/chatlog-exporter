@@ -19,8 +19,8 @@ import { getFilename } from '../../../_cle-libs/libs/path-utils/path-utils.ts';
 // ─── Local
 import { judgeTypeAndCategory } from '../modules/setfm-type-category.ts';
 import type { SetfmConfig } from '../types/args.types.ts';
-import { SETFM_CACHE_STATUSES } from '../types/cache.const.type.ts';
 import type { SetfmCacheStatus } from '../types/cache.const.type.ts';
+import { SETFM_CACHE_STATUSES } from '../types/cache.const.type.ts';
 import type { SetfmCache } from '../types/cache.types.ts';
 import type { Dics, Prompts } from '../types/dics.types.ts';
 
