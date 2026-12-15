@@ -14,7 +14,6 @@ based-on: implementation.md v1.6.0
   ja-technical-writing/max-comma,
    -->
 <!-- markdownlint-disable no-duplicate-heading line-length no-space-in-code -->
-<!-- cspell:words unallowed -->
 
 > This document contains implementation tasks derived from specifications.
 > Each task corresponds to a single unit test case (`it()` block).
@@ -39,7 +38,7 @@ based-on: implementation.md v1.6.0
 
 各タスクの `Test ID` が実装時に `it()` ラベルへ載る値であり、`T-XX-YY-ZZ` はコードに現れない。
 `T-MUT-*` は 2026-10-08 時点でリポジトリ内に未使用であることを確認した (Commit 1 で改称する `T-MUT-GM-*` を除く)。
-GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番である。
+GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番とする。
 
 2 つの Test Target が共有する abbrev は、グループ番号の帯を分けて重ねない (testing-conventions §4-2)。
 
@@ -245,7 +244,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-RT-04-03`
   - Rule: generation R-105 / generation DD-07
   - Scenario: Given ファイル構成を変えずに, When 同じモジュール名で `resolveTargets` を 2 回呼ぶ
-  - Expected: Then 2 回の `{ sources, tests }` が完全に一致すること
+  - Expected: Then 2 回の `{ sources, tests }` が一致すること
 
 #### T-01-05: 変異体と一時設定の命名を判定する
 
@@ -1138,7 +1137,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Scenario: Given 内容が `---` だけの許容リストファイルがある, When `loadAllowlist` を呼ぶ
   - Expected: Then `ChatlogError` を投げ、`error.message` に最上位がエントリの列ではない旨を含むこと（エントリ 0 件として受理しないこと）
 
-- [x] **T-04-03-06**: 存在しない以外の理由で読めない許容リストは、エントリ 0 件にせず読み込みエラーにする
+- [x] **T-04-03-06**: 存在しない以外の理由で読めない許容リストは、エントリ 0 件ではなく読み込みエラーとして扱う
   - Target: `loadAllowlist`
   - Test ID: `T-MUT-AL-03-06`
   - Rule: allowlist R-501（免除は存在しない場合のみ） / allowlist DD-04
@@ -1438,7 +1437,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
 
 > Commit: 7 / 配置ファイル: `scripts/testing/mutation/allowlist.ts` / テストファイル: `scripts/testing/mutation/__tests__/unit/allowlist.unit.spec.ts` / Phase: 1 / Test ID prefix: `T-MUT-AL`（グループ番号 10〜19）
 >
-> シグネチャは `matchAllowlist(mutants, results, entries)` で、`{ allowed, unallowed, stale }` を返す。照合キーは `file` + 前後の空白を除いた `lineText` + `op` + `before` + `after` + `occurrence`（DR-04 / allowlist DD-01）。
+> シグネチャは `matchAllowlist(mutants, results, entries)` で、`{ allowed, disallowed, stale }` を返す。照合キーは `file` + 前後の空白を除いた `lineText` + `op` + `before` + `after` + `occurrence`（DR-04 / allowlist DD-01）。
 > 生存の許容判定（R-506〜R-508）は survived の変異体だけが対象。エントリの存在確認（R-509）は判定の種類を問わず生成された全変異体が対象（implementation Commit 7）。
 
 ### [正常] Normal Cases
@@ -1450,7 +1449,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-AL-10-01`
   - Rule: allowlist R-507 / DR-04 / REQ-F-009
   - Scenario: Given survived の変異体 1 件と、その照合キーとすべて一致するエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `allowed` に含まれ、`unallowed` に含まれないこと
+  - Expected: Then 当該変異体が `allowed` に含まれ、`disallowed` に含まれないこと
 
 #### T-05-02: キーが一致しない survived 変異体
 
@@ -1459,35 +1458,35 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-AL-11-01`
   - Rule: allowlist R-508 / Edge allowlist-1
   - Scenario: Given survived の変異体 1 件と、エントリ 0 件の許容リストがある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `unallowed` に含まれ、`allowed` が空であること
+  - Expected: Then 当該変異体が `disallowed` に含まれ、`allowed` が空であること
 
 - [x] **T-05-02-02**: `file` だけが異なるエントリには一致しない
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-11-02`
   - Rule: allowlist R-508 / allowlist DD-01
   - Scenario: Given survived の変異体 1 件と、`file` だけが異なるエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `unallowed` に含まれること
+  - Expected: Then 当該変異体が `disallowed` に含まれること
 
 - [x] **T-05-02-03**: `op` だけが異なるエントリには一致しない
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-11-03`
   - Rule: allowlist R-508 / allowlist DD-01
   - Scenario: Given survived の変異体 1 件と、`op` だけが異なるエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `unallowed` に含まれること
+  - Expected: Then 当該変異体が `disallowed` に含まれること
 
 - [x] **T-05-02-04**: `before` だけが異なるエントリには一致しない
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-11-04`
   - Rule: allowlist R-508 / allowlist DD-01
   - Scenario: Given survived の変異体 1 件と、`before` だけが異なるエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `unallowed` に含まれること
+  - Expected: Then 当該変異体が `disallowed` に含まれること
 
 - [x] **T-05-02-05**: `after` だけが異なるエントリには一致しない
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-11-05`
   - Rule: allowlist R-508 / allowlist DD-01
   - Scenario: Given `>` を `>=` にした survived の変異体 1 件と、`after: "<"` のほかは同じエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `unallowed` に含まれること
+  - Expected: Then 当該変異体が `disallowed` に含まれること
 
 #### T-05-03: 古いエントリの抽出
 
@@ -1514,28 +1513,28 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-AL-13-01`
   - Rule: allowlist R-506 / allowlist §2.1（許容は survived にのみ作用する）
   - Scenario: Given killed の変異体 1 件と、そのキーに一致するエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `allowed` にも `unallowed` にも含まれないこと
+  - Expected: Then 当該変異体が `allowed` と `disallowed` のどちらにも含まれないこと
 
 - [x] **T-05-04-02**: timeout の変異体はキーが一致しても許容済み・未許容のどちらにも入らない
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-13-02`
   - Rule: allowlist R-506
   - Scenario: Given timeout の変異体 1 件と、そのキーに一致するエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `allowed` にも `unallowed` にも含まれないこと
+  - Expected: Then 当該変異体が `allowed` と `disallowed` のどちらにも含まれないこと
 
 - [x] **T-05-04-03**: error の変異体はキーが一致しても許容済み・未許容のどちらにも入らない
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-13-03`
   - Rule: allowlist R-506
   - Scenario: Given error の変異体 1 件と、そのキーに一致するエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `allowed` にも `unallowed` にも含まれないこと
+  - Expected: Then 当該変異体が `allowed` と `disallowed` のどちらにも含まれないこと
 
 - [x] **T-05-04-04**: compile-error の変異体はキーが一致しても許容済み・未許容のどちらにも入らない
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-13-04`
   - Rule: allowlist R-506 / DR-02
   - Scenario: Given compile-error の変異体 1 件と、そのキーに一致するエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `allowed` にも `unallowed` にも含まれないこと
+  - Expected: Then 当該変異体が `allowed` と `disallowed` のどちらにも含まれないこと
 
 ### [エッジケース] Edge Cases
 
@@ -1577,7 +1576,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-AL-15-04`
   - Rule: allowlist R-508 / Edge allowlist-9
   - Scenario: Given エントリの `lineText` が `if (a > b) {` で、survived 変異体の `lineText` が `if (a  > b) {`（内部の空白が 2 文字）である, When `matchAllowlist` を呼ぶ
-  - Expected: Then 当該変異体が `unallowed` に含まれること
+  - Expected: Then 当該変異体が `disallowed` に含まれること
 
 - [x] **T-05-06-05**: CRLF のソースから写したエントリの行末 `\r` は照合に影響しない
   - Target: `matchAllowlist`
@@ -1588,14 +1587,14 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
 
 #### T-05-07: 当該行・ファイルの消失
 
-- [x] **T-05-07-01**: エントリが指す行が削除されたら古いエントリになる
+- [x] **T-05-07-01**: エントリの指す行が削除されたら古いエントリになる
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-16-01`
   - Rule: allowlist R-509 / Edge allowlist-10
   - Scenario: Given エントリの `lineText` を持つ変異体が 1 件も生成されていない（行が削除された）, When `matchAllowlist` を呼ぶ
   - Expected: Then 当該エントリが `stale` に含まれること
 
-- [x] **T-05-07-02**: エントリが指すファイルが改名されたら古いエントリになる
+- [x] **T-05-07-02**: エントリの指すファイルが改名されたら古いエントリになる
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-16-02`
   - Rule: allowlist R-509 / Edge allowlist-10
@@ -1623,7 +1622,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-AL-17-03`
   - Rule: allowlist R-507 / allowlist DD-03
   - Scenario: Given 行 `a < b` の同じ `<` を `<=` にした survived 変異体と `>=` にした survived 変異体があり、`after: ">="`・`occurrence: 1` のエントリ 1 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then `>=` にした変異体だけが `allowed` に含まれ、`<=` にした変異体は `unallowed` に含まれること（どちらも出現順 1 として数えること）
+  - Expected: Then `>=` にした変異体だけが `allowed` に含まれ、`<=` にした変異体は `disallowed` に含まれること（どちらも出現順 1 として数えること）
 
 - [x] **T-05-08-04**: 置換前の字句が異なる箇所は出現順に数えない
   - Target: `matchAllowlist`
@@ -1651,7 +1650,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-AL-17-07`
   - Rule: allowlist R-507 / allowlist R-508 / allowlist DD-03（左から数えた順位）
   - Scenario: Given 行 `a < b && c < d` の col 7 と col 16 の `<` を `<=` にした survived 変異体 2 件と、`occurrence: 2` のエントリ 1 件だけがある, When `matchAllowlist` を呼ぶ
-  - Expected: Then col 16 の変異体が `allowed`、col 7 の変異体が `unallowed` に含まれること（順位の向きを固定する。T-05-08-01 の対照）
+  - Expected: Then col 16 の変異体が `allowed`、col 7 の変異体が `disallowed` に含まれること（順位の向きを固定する。T-05-08-01 の対照）
 
 - [x] **T-05-08-08**: 同じ位置に置換後の字句違いの変異体が複数あっても、その位置は 1 回だけ数える
   - Target: `matchAllowlist`
@@ -1690,14 +1689,14 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-AL-19-01`
   - Rule: allowlist R-509 / Edge allowlist-15 / REQ-F-018
   - Scenario: Given 変異体 0 件と、有効なエントリ 2 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then 2 件のエントリがすべて `stale` に含まれ、`allowed` と `unallowed` が空であること
+  - Expected: Then 2 件のエントリがすべて `stale` に含まれ、`allowed` と `disallowed` が空であること
 
 - [x] **T-05-10-02**: すべての survived が許容済みなら未許容の生存は 0 件になる
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-19-02`
   - Rule: allowlist R-507 / allowlist R-508 / Edge allowlist-17
   - Scenario: Given survived の変異体 2 件と、それぞれに一致するエントリ 2 件がある, When `matchAllowlist` を呼ぶ
-  - Expected: Then `unallowed` が空で、`allowed` が 2 件であること
+  - Expected: Then `disallowed` が空で、`allowed` が 2 件であること
 
 - [x] **T-05-10-03**: 中断で判定の無い変異体に一致するエントリは古いエントリにならない
   - Target: `matchAllowlist`
@@ -1706,7 +1705,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Scenario: Given 生成済みの変異体 3 件のうち判定があるのは 1 件だけで、判定の無い 3 件目の変異体に一致するエントリがある, When `matchAllowlist` を呼ぶ
   - Expected: Then 当該エントリが `stale` に含まれないこと（古さは生成済みの変異体全体に対して判定すること）
 
-- [x] **T-05-10-04**: 生成された変異体に無い survived の判定は、照合せずにエラーにする
+- [x] **T-05-10-04**: 生成された変異体に無い survived の判定は、照合せずエラーとする
   - Target: `matchAllowlist`
   - Test ID: `T-MUT-AL-19-04`
   - Rule: implementation Commit 7（前提: 判定の変異体は生成された変異体に含まれる）
@@ -1856,14 +1855,14 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Target: `formatReport`
   - Test ID: `T-MUT-RP-04-04`
   - Rule: report-cli R-613（有効な判定だけで判断する） / report-cli DD-05 / Edge report-cli-21
-  - Scenario: Given `a.ts` の判定が survived 2 件・timeout 1 件である summary がある, When `formatReport` を呼ぶ
+  - Scenario: Given `a.ts` の判定が survived 2 件・timeout 1 件の summary がある, When `formatReport` を呼ぶ
   - Expected: Then 出力に `a.ts` についての差し替えが効いていない可能性の警告が含まれること（timeout を有効な判定に数えないこと）
 
 - [x] **T-06-04-05**: 2 ファイルのうち有効な判定がすべて survived のファイルだけを警告する
   - Target: `formatReport`
   - Test ID: `T-MUT-RP-04-05`
   - Rule: report-cli R-613（ファイルごとに判断する） / Edge report-cli-21
-  - Scenario: Given `a.ts` の判定が survived 2 件、`b.ts` の判定が killed 1 件・survived 1 件である summary がある, When `formatReport` を呼ぶ
+  - Scenario: Given `a.ts` の判定が survived 2 件、`b.ts` の判定が killed 1 件・survived 1 件の summary がある, When `formatReport` を呼ぶ
   - Expected: Then 出力に `a.ts` についての差し替えの警告が含まれ、`b.ts` についての警告が含まれないこと
 
 ### [エッジケース] Edge Cases
@@ -1898,7 +1897,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-RP-06-01`
   - Rule: report-cli R-612
   - Scenario: Given 残骸が 0 件の summary がある, When `formatReport` を呼ぶ
-  - Expected: Then 出力に残骸のセクションも警告も含まれないこと
+  - Expected: Then 出力に残骸のセクションと警告のどちらも含まれないこと
 
 - [x] **T-06-06-02**: 有効な判定が 0 件のファイルには差し替えの警告を出さない
   - Target: `formatReport`
@@ -1911,7 +1910,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Target: `formatReport`
   - Test ID: `T-MUT-RP-06-03`
   - Rule: report-cli R-613
-  - Scenario: Given `a.ts` の判定が killed 1 件・survived 2 件である summary がある, When `formatReport` を呼ぶ
+  - Scenario: Given `a.ts` の判定が killed 1 件・survived 2 件の summary がある, When `formatReport` を呼ぶ
   - Expected: Then 出力に `a.ts` についての差し替えの警告が含まれないこと
 
 #### T-06-07: kill 率の算出不能
@@ -1988,7 +1987,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
   - Test ID: `T-MUT-RP-09-02`
   - Rule: report-cli §2.2（入力が同じなら出力も同じ） / REQ-NF-002
   - Scenario: Given すべてのセクションを含む summary を 1 つ用意する, When 同じ summary で `formatReport` を 2 回呼ぶ
-  - Expected: Then 2 回の戻り値が完全に一致すること
+  - Expected: Then 2 回の戻り値が一致すること
 
 - [x] **T-06-09-03**: 1 エントリに一致した同テキスト行の 2 件を許容済みとして 2 件数える
   - Target: `formatReport`
@@ -2200,7 +2199,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
 
 #### T-07-10: 終了コードの値とレポートとの一貫性
 
-- [x] **T-07-10-01**: `--strict` の失敗は 130 ではない非 0 を返す
+- [x] **T-07-10-01**: `--strict` の失敗は 130 以外の非 0 を返す
   - Target: `decideExitCode`
   - Test ID: `T-MUT-RP-19-01`
   - Rule: report-cli R-615 / report-cli DD-09（130 は中断のみ）
@@ -2220,7 +2219,7 @@ GG はシナリオ (`T-XX-YY`) ごとに 1 つ、CC はその中の連番であ�
 
 > Commit: 10 / 配置ファイル: `scripts/testing/mutation/run-deno-test.ts` / テストファイル: `scripts/testing/mutation/__tests__/unit/run-deno-test.unit.spec.ts`（T-08-05・T-08-07 のみ `scripts/testing/mutation/__tests__/integration/run-deno-test.integration.spec.ts`）/ Phase: 2 / Test ID prefix: `T-MUT-RD`（グループ番号 01〜05）・`T-MUT-RDI`（グループ番号 01〜02）
 
-unit は子プロセスの起動部をスタブに差し替えて検証する（実プロセスを起動しない）。差し替え口の形は implementation.md の `runDenoTest(args, { timeoutMs, signal })` に起動関数の注入を足す形で実装時に決める。実 `deno` が要るのは T-08-05 と T-08-07 だけである。
+unit は子プロセスの起動部をスタブに差し替えて検証する（実プロセスを起動しない）。差し替え口の形は implementation.md の `runDenoTest(args, { timeoutMs, signal })` に起動関数の注入を足す形で実装時に決める。実 `deno` が要るのは T-08-05 と T-08-07 だけ。
 
 ### [正常] Normal Cases
 
@@ -2247,7 +2246,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Test ID: `T-MUT-RD-02-01`
   - Rule: execution R-217 / REQ-NF-002
   - Scenario: Given 引数 `['test', '--config', 'deno.mutation-001.json', 'a.unit.spec.ts']` と起動内容を記録するスタブ, When `runDenoTest` を呼ぶ
-  - Expected: Then スタブが受け取った起動コマンドが `deno` で、引数が入力の配列と順序まで一致すること
+  - Expected: Then スタブの受け取った起動コマンドが `deno` で、引数が入力の配列と順序まで一致すること
 
 ### [異常] Error Cases
 
@@ -2324,7 +2323,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Test ID: `T-MUT-RDI-02-01`
   - Rule: execution R-217 / execution DD-03（出力を捨てずに取得する）
   - Scenario: Given 標準出力と標準エラーのそれぞれに 1 MiB の文字列を書いて終了コード 0 で終わる一時ディレクトリのスクリプトと `timeoutMs: 30000`, When 実 `deno` で `runDenoTest` を呼ぶ
-  - Expected: Then `timeout` にならずに `{ kind: 'exited', code: 0 }` が返り、`stdout` と `stderr` の長さがそれぞれ書いた文字列の長さと一致すること
+  - Expected: Then `timeout` とならずに `{ kind: 'exited', code: 0 }` が返り、`stdout` と `stderr` の長さがそれぞれ書いた文字列の長さと一致すること
 
 ---
 
@@ -2379,7 +2378,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Scenario: Given 別の実行が作成した、PID・作成時刻・ランダム ID を持つロックファイル, When `acquireLock(path)` を呼ぶ
   - Expected: Then `ChatlogError` を投げること
 
-- [x] **T-09-03-02**: 取得に失敗しても既存のロックを書き換えも削除もしない
+- [x] **T-09-03-02**: 取得に失敗しても既存のロックを書き換えたり削除したりしない
   - Target: `acquireLock`
   - Test ID: `T-MUT-RS-03-02`
   - Rule: execution R-202 / execution R-213（取得できなかったロックには触れない）
@@ -2452,7 +2451,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
 
 #### T-09-07: 取得失敗時の副作用の不在
 
-- [x] **T-09-07-01**: 取得に失敗したとき、ロック以外のファイルを作成も削除もしない
+- [x] **T-09-07-01**: 取得に失敗したとき、ロック以外のファイルを作成したり削除したりしない
   - Target: `acquireLock`
   - Test ID: `T-MUT-RS-07-01`
   - Rule: execution R-201 / REQ-F-017 / AC-019 / Edge execution-21
@@ -2691,7 +2690,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Test ID: `T-MUT-BL-02-01`
   - Rule: execution R-207 / execution DD-10
   - Scenario: Given 引数 `['test', 'a.unit.spec.ts']` と呼び出し内容を記録する runner, When `runBaseline(runner, args, opts)` を呼ぶ
-  - Expected: Then runner が受け取った引数が入力と一致し、一時設定（`--config deno.mutation-*`）を含まないこと
+  - Expected: Then runner の受け取った引数が入力と一致し、一時設定（`--config deno.mutation-*`）を含まないこと
 
 - [x] **T-11-02-02**: 制限時間を変えずに runner へ渡す
   - Target: `runBaseline`
@@ -2838,14 +2837,14 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Scenario: Given 呼び出し前に中止済みの `signal` と、呼び出しを記録する runner, When `runBaseline` を呼ぶ
   - Expected: Then runner の呼び出しが 0 回であること
 
-- [x] **T-11-05-06**: 実行中に中止された後に runner が timeout を返しても `interrupted` を返す
+- [x] **T-11-05-06**: 実行中の中止後に runner が timeout を返しても `interrupted` を返す
   - Target: `runBaseline`
   - Test ID: `T-MUT-BL-05-06`
   - Rule: execution R-227 / execution R-228（cle-kju.17.3.6 のレビュー由来）
   - Scenario: Given 呼び出し中に `AbortController` を中止してから `{ kind: 'timeout' }` を返す runner, When `runBaseline` を呼ぶ
   - Expected: Then `{ kind: 'interrupted' }` を返すこと
 
-- [x] **T-11-05-07**: 実行中に中止された後に runner が reject しても `interrupted` を返す
+- [x] **T-11-05-07**: 実行中の中止後に runner が reject しても `interrupted` を返す
   - Target: `runBaseline`
   - Test ID: `T-MUT-BL-05-07`
   - Rule: execution R-227 / execution R-228 / execution DD-10（cle-kju.17.3.6 のレビュー由来）
@@ -3017,7 +3016,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Target: `runMutants`
   - Test ID: `T-MUT-RM-05-02`
   - Rule: execution R-226 / execution DD-05 / implementation Commit 12 / implementation Commit 14
-  - Scenario: Given `before` が指定位置の字句と一致しない変異体 1 件と呼び出し回数を数える runner, When `runMutants` を呼ぶ
+  - Scenario: Given `before` が指定位置の字句と一致しない変異体 1 件、および呼び出し回数を数える runner, When `runMutants` を呼ぶ
   - Expected: Then `leftovers` が空配列であること
 
 #### T-12-06: 変異体単位の失敗の後も続行する
@@ -3823,7 +3822,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Scenario: Given 前回の強制終了で残ったロックを想定し、`acquireLock` が `ChatlogError` を投げる deps がある, When `main` を呼ぶ
   - Expected: Then `main` が `ChatlogError` で reject すること
 
-- [x] **T-14-14-02**: ロックの取得失敗では何も削除せず実行もしない
+- [x] **T-14-14-02**: ロックの取得失敗では削除・実行をしない
   - Target: `main`
   - Test ID: `T-MUT-MT-14-02`
   - Rule: index R-004 / execution R-201 / REQ-F-017 / Edge execution-21 / AC-019
@@ -3860,7 +3859,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Scenario: Given `sweepArtifacts` が削除に失敗したパス 1 件を返す deps がある, When `main` を呼ぶ
   - Expected: Then `releaseLock` が 1 回呼ばれること
 
-- [x] **T-14-15-03**: 掃除で中止したらハッシュ取得もベースラインも行わない
+- [x] **T-14-15-03**: 掃除で中止したら、ハッシュ取得とベースラインを行わない
   - Target: `main`
   - Test ID: `T-MUT-MT-15-03`
   - Rule: execution DD-14 / index R-005
@@ -3901,7 +3900,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
 
 #### T-14-18: ベースラインの失敗
 
-- [x] **T-14-18-01**: ベースラインが失敗したら変異体を生成も実行もしない
+- [x] **T-14-18-01**: ベースラインが失敗したら変異体を生成・実行しない
   - Target: `main`
   - Test ID: `T-MUT-MT-18-01`
   - Rule: index R-007 / execution R-208 / DR-08 / Edge index-4 / Edge execution-18 / AC-017 / AC-018
@@ -4282,21 +4281,21 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Target: `runMutants`
   - Test ID: `T-MUT-MTI-02-01`
   - Rule: execution R-212 / REQ-F-008 / REQ-NF-001 / AC-003 / AC-009
-  - Scenario: Given T-15-01-01 と同じ fixture と変異体があり、実行前に `hashSources` で `target.ts` のハッシュを記録した, When 実 `deno test` で `runMutants` を実行し、再度 `hashSources` を取って `detectDrift` に渡す
-  - Expected: Then 変異体の判定が `killed` で中断なしであること (前提: 変異体が実際に実行された)、かつ drift が 0 件であること
+  - Scenario: Given T-15-01-01 と同じ fixture・変異体があり、実行前に `hashSources` で `target.ts` のハッシュを記録した, When 実 `deno test` で `runMutants` を実行し、再度 `hashSources` を取って `detectDrift` に渡す
+  - Expected: Then 変異体の判定は `killed` で中断なしであること (前提: 変異体が実際に実行された)、かつ drift が 0 件であること
 
 - [x] **T-15-02-02**: 実行後に変異体ファイルと一時設定が残らない
   - Target: `runMutants`
   - Test ID: `T-MUT-MTI-02-02`
   - Rule: execution R-225 / REQ-F-006 / AC-007
-  - Scenario: Given T-15-01-01 と同じ fixture と変異体がある, When 実 `deno test` で `runMutants` を実行する
-  - Expected: Then 変異体の判定が `killed` で中断なしであること (前提: 変異体ファイルと一時設定が実際に書き出された)、かつ fixture ディレクトリに `*.mutation-*.ts` と `deno.mutation-*.json` が 1 件も無く、`leftovers` が空であること
+  - Scenario: Given T-15-01-01 と同じ fixture・変異体がある, When 実 `deno test` で `runMutants` を実行する
+  - Expected: Then 変異体の判定は `killed` で中断なしであること (前提: 変異体ファイルと一時設定が実際に書き出された)、かつ fixture ディレクトリに `*.mutation-*.ts` と `deno.mutation-*.json` が 1 件も無く、`leftovers` が空であること
 
 ### [異常] Error Cases
 
 #### T-15-03: 型検査で落ちる変異体
 
-- [x] **T-15-03-01**: 型検査が落とした変異体は compile-error になり killed にならない
+- [x] **T-15-03-01**: 型検査が落とした変異体は compile-error となり、killed にはしない
   - Target: `runMutants`
   - Test ID: `T-MUT-MTI-03-01`
   - Rule: execution R-221 / execution DD-03 / DR-02 / Edge execution-5 / Edge generation-22 / AC-005
@@ -4328,7 +4327,7 @@ unit は子プロセスの起動部をスタブに差し替えて検証する（
   - Test ID: `T-MUT-MTI-05-01`
   - Rule: index DD-08 / DR-01 (import 経由でのみ効く) / report-cli R-613 の前提
   - Scenario: Given `target.ts` を import せず `Deno.readTextFile` で読み、本文に `n > 0` が含まれることを検査するテストの fixture と、`>` を `>=` にした変異体 1 件がある, When 実 `deno test` で `runMutants` を実行する
-  - Expected: Then その変異体の判定が survived であること (差し替えが効かない読み方では全件 survived になる、という警告 R-613 の根拠を固定する)
+  - Expected: Then その変異体の判定は survived であること (差し替えが効かない読み方では全件 survived になる、という警告 R-613 の根拠を固定する)
 
 ---
 

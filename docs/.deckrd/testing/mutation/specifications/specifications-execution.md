@@ -12,17 +12,17 @@ created: "2026-10-07"
 
 ### 1.1 Purpose
 
-変異体を元ソースに触れずに実行し、テストの結果から判定し、実行の前後で作業ツリーを安全な状態に保つ規則を定義する。
-対象は変異体の書き出し・テストの実行・5 種の判定・失敗時の継続・後始末・起動時の残骸掃除・drift 検査・ベースライン・同時起動の拒否・SIGINT の扱いである。
+元ソースを変更せずに変異体を実行し、テストの結果から判定し、実行の前後で作業ツリーを安全な状態に保つ規則を定義する。
+対象は変異体の書き出し・テストの実行・5 種の判定・失敗時の継続・後始末・起動時の残骸掃除・drift 検査・ベースライン・同時起動の拒否・SIGINT の扱い。
 
 ### 1.2 Scope
 
-This specification defines the **behavioral rules** and
-**classification semantics** of mutation testing harness (execution).
+This specification covers mutation testing harness (execution).
+It defines its **behavioral rules** and **classification semantics**.
 
 Implementation details are explicitly out of scope.
 
-担当する FR: REQ-F-003, REQ-F-004, REQ-F-005, REQ-F-006, REQ-F-007, REQ-F-008, REQ-F-016, REQ-F-017。
+担当する FR: REQ-F-003・REQ-F-004・REQ-F-005・REQ-F-006・REQ-F-007・REQ-F-008・REQ-F-016・REQ-F-017。
 あわせて API DECISIONS の SIGINT の扱いと、残ったロックの扱い (引き継がず中止する) を定める。
 変異体の生成・対象解決・許容リスト・レポート・CLI は他ファイルの責務であり、本ファイルは入出力の境界だけを参照する。
 
@@ -32,11 +32,11 @@ Implementation details are explicitly out of scope.
 
 ### 2.1 Classification Philosophy
 
-- **元ソースは読むだけ**: 書き込みは変異体ファイルと一時設定に限る。書き換えて戻す操作は一切持たない (REQ-F-003, REQ-NF-001)。
-- **判定は「何が検出したか」を正確に表す**: テストが検出したものだけを killed とし、型検査が落としたものは compile-error に分ける (DR-02)。
-- **変異体単位の失敗は記録して続行し、監査単位の失敗は中止する**: 1 件の環境要因で全体を止めない一方、ベースライン・ロック・drift のように監査そのものが成立しない状況は終了コードに反映させる。
-- **後始末は例外経路でも保証し、保証できない場合は黙らない**: 削除できなかった残骸は列挙して警告し、次回起動の掃除に委ねる。
-- **書き込みと削除はロックの内側に限る**: ロックを持たない実行は、何も作らず何も消さない (DR-09)。
+- 元ソースは読むだけ: 書き込みは変異体ファイルと一時設定に限る。書き換えて戻す操作は一切持たない (REQ-F-003, REQ-NF-001)。
+- 判定は「何が検出したか」を正確に表す: テストが検出したものだけを killed とし、型検査が落としたものは compile-error に分ける (DR-02)。
+- 変異体単位の失敗は記録して続行し、監査単位の失敗は中止する: 1 件の環境要因で全体を止めない一方、ベースライン・ロック・drift のように監査そのものが成立しない状況は終了コードに反映させる。
+- 後始末を例外経路でも保証し、保証できない場合も黙らない: 削除できなかった残骸は列挙して警告し、次回起動の掃除に委ねる。
+- 書き込みと削除はロックの内側に限る: ロックを持たない実行は、ファイルを作成・削除しない (DR-09)。
 
 ### 2.2 Design Assumptions
 
@@ -167,7 +167,14 @@ SIGINT は Run Safety が受け取り、Sequential Runner を中断させて Cle
 
 ### 3.1 Input Domain
 
-- Input Type: 変異体の列 (ファイル・行・桁・オペレータ・置換前後の字句・行テキストを持つ)、元の deno 設定、テストの起動引数、1 回のテスト実行あたりの制限時間 (ベースラインと各変異体に共通)、対象ソースファイルの集合、テストプロセスの起動を担う注入可能な提供元、中断を知らせる信号
+- Input Type:
+  - 変異体の列 (ファイル・行・桁・オペレータ・置換前後の字句・行テキストを持つ)
+  - 元の deno 設定
+  - テストの起動引数
+  - 1 回のテスト実行あたりの制限時間 (ベースラインと各変異体に共通)
+  - 対象ソースファイルの集合
+  - テストプロセスの起動を担う注入可能な提供元
+  - 中断を知らせる信号
 - Assumptions:
   - 変異体の列は生成側で決定的な順序に並んでいる。
   - 対象ソースファイルはいずれも存在し、読み取れる。
@@ -192,7 +199,9 @@ Rule ID format: R-NNN (sequential, stable)
 Rule IDs are referenced in Traceability and Edge Cases.
 -->
 
-評価は次の順序に従わなければならない (MUST)。実行全体の順序は 4.1 の表の順 (R-201 → R-213) で、R-212 (drift 検査) と R-213 (ロック解放) の間にレポートの出力 (`specifications-report-cli.md`) が入る。変異体 1 件の処理は 4.2 の表の順 (R-214 → R-226)、SIGINT の処理は 4.3 の表の順 (R-227 → R-228) である。
+評価は次の順序に従わなければならない (MUST)。実行全体の順序は 4.1 の表の順 (R-201 → R-213)。
+R-212 (drift 検査) と R-213 (ロック解放) の間に、レポートの出力 (`specifications-report-cli.md`) が入る。変異体 1 件の処理は 4.2 の表の順 (R-214 → R-226)。
+SIGINT の処理は 4.3 の表の順 (R-227 → R-228)。
 
 ### 4.1 実行全体の順序
 
@@ -309,13 +318,20 @@ No reordering is permitted.
 | REQ-NF-003     | R-217, R-218                       | 制限時間と強制終了。制限時間はベースライン (R-207) にも同じ値を適用する (DD-10)                                                                                                    |
 | REQ-NF-004     | R-215, Edge 5                      | file URL による差し替え、改行コードと UTF-8 の保持                                                                                                                                 |
 
-<!-- impl-note: Mutant Staging / Test Execution (T-03 の草案を継承): applyMutant(source, mutant): string / toMutantPath(filePath, index): string / buildMutationConfig(baseConfig, originalUrl, mutantUrl): object / runDenoTest(args, { timeoutMs, signal }): Promise<TestRunOutcome>。出力を捕捉する形に変更し、stdout / stderr を捨てない。 -->
+<!-- impl-note: Mutant Staging / Test Execution (T-03 の草案を継承): applyMutant(source,
+mutant): string / toMutantPath(filePath, index): string / buildMutationConfig(baseConfig, originalUrl,
+mutantUrl): object / runDenoTest(args, { timeoutMs, signal }): Promise<TestRunOutcome>。
+出力を捕捉する形に変更し、stdout / stderr を捨てない。 -->
 
-<!-- impl-note: Orchestration: runMutants(mutants, options): Promise<RunMutantsResult>。options = { configPath, testArgs, timeoutMs, testRunner?, signal? } (timeoutMs は必須)、result = { results, leftovers, interrupted }。drift 検査と MutationRunReport の組み立て、baseline・lock・allowlist の順序付けは呼び出し側 (main) が行う。 -->
+<!-- impl-note: Orchestration: runMutants(mutants, options): Promise<RunMutantsResult>。
+options = { configPath, testArgs, timeoutMs, testRunner?, signal? } (timeoutMs は必須)、result = { results, leftovers,
+interrupted }。drift 検査と MutationRunReport の組み立て、baseline・lock・allowlist の順序付けは呼び出し側 (main) が行う。 -->
 
-<!-- impl-note: Classification: classifyOutcome(outcome: TestRunOutcome): MutantStatus を純関数として export する。TestRunOutcome = exited{code, output} | timeout | error{message}。 -->
+<!-- impl-note: Classification: classifyOutcome(outcome: TestRunOutcome): MutantStatus を純関数として export する。
+TestRunOutcome = exited{code, output} | timeout | error{message}。 -->
 
-<!-- impl-note: Run Safety: lock の取得・解放、残骸掃除、ソースハッシュ、drift 突合を run-safety に集約する。SIGINT は Deno.addSignalListener で受ける (Windows でも利用可)。Deno.exit は呼ばず、main は 130 を return する (REQ-C-003)。 -->
+<!-- impl-note: Run Safety: lock の取得・解放、残骸掃除、ソースハッシュ、drift 突合を run-safety に集約する。
+SIGINT は Deno.addSignalListener で受ける (Windows でも利用可)。Deno.exit は呼ばず、main は 130 を return する (REQ-C-003)。 -->
 
 <!-- impl-note: 逐次実行は for...of + await で書く。DR-05 の理由 (テストプロセス自体が並列実行する) をコメントに残す (REQ-NF-005)。 -->
 
@@ -324,7 +340,7 @@ No reordering is permitted.
 ## 7. Open Questions
 
 > **Status**: COMPLETE
-
+>
 > 下表は仕様として暫定の決定を置いた上で、レビュー (Phase 10 / 12) で確認する項目である。仕様の生成を止めるものではない。
 
 | # | Question                                                                                                                                 | Source                | Impact                                                                                    |

@@ -12,14 +12,20 @@ created: "2026-10-07"
 
 ### 1.1 Purpose
 
-本仕様は、mutation testing harness の「入口」と「出口」の振る舞いを定める。入口は起動引数の解決である。出口は実行結果のレポートと終了コードの決定である。
+本仕様は、mutation testing harness の「入口」と「出口」の振る舞いを定める。入口では、起動引数を解決する。出口では、実行結果のレポートを出し、終了コードを決める。
 
-対象 FR は REQ-F-011（生存変異体のレポート）、REQ-F-012 のうち起動引数の部分（モジュール値・`--strict`・`--timeout`）、REQ-F-013（既定の終了コード）、REQ-F-014（`--strict` の終了コード）、REQ-F-018（変異体 0 件）である。
+対象 FR は次のとおり。
+
+- REQ-F-011（生存変異体のレポート）
+- REQ-F-012 のうち起動引数の部分（モジュール値・`--strict`・`--timeout`）
+- REQ-F-013（既定の終了コード）
+- REQ-F-014（`--strict` の終了コード）
+- REQ-F-018（変異体 0 件）
 
 ### 1.2 Scope
 
-This specification defines the **behavioral rules** and
-**classification semantics** of mutation testing harness.
+This specification covers mutation testing harness.
+It defines its **behavioral rules** and **classification semantics**.
 
 Implementation details are explicitly out of scope.
 
@@ -29,7 +35,9 @@ Implementation details are explicitly out of scope.
 - レポートに含める情報とその区別
 - 終了コードを非 0 にする条件と、その優先順位
 
-モジュール名からのソース集合・テスト集合の解決は `specifications-generation.md` が扱う。変異体の実行・判定・後始末・drift 検出・ベースライン・ロックは `specifications-execution.md` が扱う。許容リストの読み込み・照合は `specifications-allowlist.md` が扱う。本ファイルは、それらの結果を入力として受け取る側である。
+モジュール名からのソース集合・テスト集合の解決は `specifications-generation.md` が扱う。
+変異体の実行・判定・後始末・drift 検出・ベースライン・ロックは `specifications-execution.md` が扱う。許容リストの読み込み・照合は `specifications-allowlist.md` が扱う。
+本ファイルは、それらの結果を入力として受け取る。
 
 ---
 
@@ -86,7 +94,8 @@ Implementation details are explicitly out of scope.
 ```
 
 - Argument Resolution の失敗は、他仕様の実行フローを始める前に Exit Policy へ直結する（レポートは構成しない）。
-- Report Composition と Exit Policy は、同じ入力から独立に決まる。レポートの内容は終了コードに依存しない。逆に終了コードは、レポートに出る数値と一貫している（レポートの「未許容の生存 N 件」が 1 以上かつ `--strict` なら非 0）。
+- Report Composition と Exit Policy は、同じ入力から独立に決まる。レポートの内容は終了コードに依存しない。
+  逆に終了コードは、レポートに出る数値と一貫している（レポートの「未許容の生存 N 件」が 1 以上かつ `--strict` なら非 0）。
 
 #### Data Flow Diagram
 
@@ -211,7 +220,8 @@ Implementation details are explicitly out of scope.
 <!--
 Rule ID format: R-NNN (sequential, stable)
 Rule IDs are referenced in Traceability and Edge Cases.
-本ファイルの Rule ID は R-6xx の範囲を使う（split 間の衝突を避けるため。範囲の割り当ては index: R-0xx 全体順序、generation R-1xx、execution R-2xx、allowlist R-5xx、report-cli R-6xx）。
+本ファイルの Rule ID は R-6xx の範囲を使う（split 間の衝突を避けるため。
+範囲の割り当ては index: R-0xx 全体順序、generation R-1xx、execution R-2xx、allowlist R-5xx、report-cli R-6xx）。
 -->
 
 評価は 4.1 → 4.2 → 4.3 の順に行う。各表の中では、Step の順に評価し、最初に該当した規則で結果が決まる（4.2 を除く）。
@@ -267,9 +277,13 @@ Step の順は、引数の並び・値の欠落・未知のオプションの有
 
 No reordering is permitted.
 
-<!-- impl-note: エントリポイントは main(argv?: string[]): Promise<number>。main は throw / return で抜け、Deno.exit は if (import.meta.main) のブロックでのみ呼ぶ (REQ-C-003)。deno.jsonc の test:mutate タスクから起動する。ファイルは scripts/testing/mutate-tester.ts -->
-<!-- impl-note: 判定集合・照合結果・drift・strict から (テキスト, 終了コード) を返す純関数として formatReport / decideExitCode を置く。provider を注入せずにテストできること (REQ-NF-002) -->
-<!-- impl-note: 引数エラーは ChatlogError を throw し、エントリポイントで catch して stderr に出してから終了する。parseOptions (_cle-libs) の流用可否は impl で確認する。deno.jsonc に @std/cli は無い -->
+<!-- impl-note: エントリポイントは main(argv?: string[]): Promise<number>。
+main は throw / return で抜け、Deno.exit は if (import.meta.main) のブロックでのみ呼ぶ (REQ-C-003)。deno.jsonc の test:mutate タスクから起動する。
+ファイルは scripts/testing/mutate-tester.ts -->
+<!-- impl-note: 判定集合・照合結果・drift・strict から (テキスト, 終了コード) を返す純関数として formatReport / decideExitCode を置く。
+provider を注入せずにテストできること (REQ-NF-002) -->
+<!-- impl-note: 引数エラーは ChatlogError を throw し、エントリポイントで catch して stderr に出してから終了する。
+parseOptions (_cle-libs) の流用可否は impl で確認する。deno.jsonc に @std/cli は無い -->
 
 ---
 

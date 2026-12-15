@@ -13,13 +13,16 @@ created: "2026-10-07"
 ### 1.1 Purpose
 
 本仕様は、変異テストハーネスのうち「何を変異対象とし、どの変異体を生成し、どのテストで判定するか」を定める。
-対象は REQ-F-001 (変異体の生成)、REQ-F-002 (コメント・文字列リテラルの除外)、
-REQ-F-012 の対象解決部分 (モジュール指定からソース集合とテスト集合を決める規則、除外規則) である。
+対象は次のとおり。
+
+- REQ-F-001 (変異体の生成)
+- REQ-F-002 (コメント・文字列リテラルの除外)
+- REQ-F-012 の対象解決部分 (モジュール指定からソース集合とテスト集合を決める規則、除外規則)
 
 ### 1.2 Scope
 
-This specification defines the **behavioral rules** and
-**classification semantics** of mutation testing harness (generation).
+This specification covers mutation testing harness (generation).
+It defines its **behavioral rules** and **classification semantics**.
 
 Implementation details are explicitly out of scope.
 
@@ -69,7 +72,7 @@ Implementation details are explicitly out of scope.
 ```
 
 Target Resolution が決めたソース集合の各ファイルを、Mutant Generation が 1 件ずつ処理する。
-テスト集合は本ファイルでは生成せず、実行側へ引き渡すだけである。
+テスト集合は本ファイルでは生成せず、実行側へ引き渡すだけとする。
 
 #### Data Flow Diagram
 
@@ -104,7 +107,8 @@ Target Resolution が決めたソース集合の各ファイルを、Mutant Gene
 | DD-06 | 変異体の命名規則に一致するファイルと一時設定は、ソース集合に含めない                                                                                        | 対象解決は残骸の掃除より前に行われるため、前回の残骸が変異対象に混入するのを防ぐ                                                                                                                                                                     | R-103                                      | Active |
 | DD-07 | ソース集合・テスト集合・変異体列は、いずれも決定的な順序 (ファイルは昇順、変異体は行・桁昇順) で返す                                                        | 許容リスト照合・出現順・レポートの再現性のため                                                                                                                                                                                                       | R-105, R-110                               | Active |
 
-> **Note**: Decisions listed here derive from REQUIREMENTS Design Decisions and from user decisions confirmed in Phase 6 (2026-10-07).
+> **Note**: Decisions listed here derive from REQUIREMENTS Design Decisions and from user decisions confirmed in Phase 6
+> (2026-10-07).
 > If promoting to formal Decision Record, use `/deckrd dr --add`.
 
 **Status Values:**
@@ -142,7 +146,7 @@ Target Resolution が決めたソース集合の各ファイルを、Mutant Gene
 > **Action**: To promote, run `/deckrd dr --add` with the DD context,
 > then update DD Status to `Promoted → DR-xx`.
 
-本ファイルの DD のうち、DD-01 (モジュール名の語彙) と DD-02 (判定に使うテストの範囲) は
+本ファイルの DD には、他の仕様へ波及するものがある。DD-01 (モジュール名の語彙) と DD-02 (判定に使うテストの範囲) は
 `specifications-report-cli.md` の引数規則と実行側の仕様にも波及する。昇格を検討する余地がある。
 
 ---
@@ -155,11 +159,14 @@ Target Resolution が決めたソース集合の各ファイルを、Mutant Gene
   - Target Resolution: モジュール名 1 件
   - Mutant Generation: UTF-8 のソーステキスト 1 件と、そのファイルの識別子
 - Assumptions:
-  - 事前条件: モジュール名は許可値 (DD-01) の検査を済ませた状態で渡される。許可値の検査と、不明なモジュール名による中止は `specifications-report-cli.md` (R-602) が担う。Target Resolution は許可値でないモジュール名を受け取らない。
+  - 事前条件: モジュール名は許可値 (DD-01) の検査を済ませた状態で渡される。許可値の検査と、不明なモジュール名による中止は `specifications-report-cli.md` (R-602) が担う。
+    Target Resolution は許可値でないモジュール名を受け取らない。
   - ソーステキストは TypeScript (または TSX) として妥当であるとは限らない。解析できない箇所は変異体を生成しないだけで、エラーにしない。
   - ソーステキストの改行は `\n` または `\r\n` であり、BOM を含まない (UTF-8 BOM なし規約)。
 
-<!-- impl-note: Mutant generation is implemented as generateMutants(source, filePath): Mutant[] in scripts/testing/mutation/generate-mutants.ts (implemented, beads T-01). Module names are the short names of aplys-tester (MODULE_GLOB_TABLE / VALID_MODULES) minus "all" and "classes". -->
+<!-- impl-note: Mutant generation is implemented as generateMutants(source,
+filePath): Mutant[] in scripts/testing/mutation/generate-mutants.ts (implemented, beads T-01).
+Module names are the short names of aplys-tester (MODULE_GLOB_TABLE / VALID_MODULES) minus "all" and "classes". -->
 
 ### 3.2 Output Semantics
 
@@ -167,7 +174,8 @@ Target Resolution が決めたソース集合の各ファイルを、Mutant Gene
   - Target Resolution の出力は、「変異対象のソース集合」と「判定に使うテスト集合」の組である。どちらも決定的な順序で並ぶ。
   - Mutant Generation の出力は、行・桁の昇順に並んだ変異体の列である。各変異体が持つ属性は REQ-F-001 が定める。
 - Possible Outcomes:
-  - 対象解決: ソース集合とテスト集合が返る。いずれかが空集合でもエラーにはしない (空の扱いは後続: ソースが空なら変異体 0 件として REQ-F-018、テストが空ならベースラインで中止として REQ-F-016)。対象解決そのものが失敗する経路は無い (モジュール名は検査済み)。
+  - 対象解決: ソース集合とテスト集合が返る。いずれかが空集合でもエラーとしない (空の扱いは後続。ソースが空なら変異体 0 件として REQ-F-018。テストが空ならベースラインで中止として REQ-F-016)。
+    対象解決そのものの失敗する経路が無い (モジュール名は検査済み)。
   - 変異体の生成: 0 件以上の変異体列。変異できる箇所が無ければ 0 件であり、エラーではない。
 
 ---
@@ -211,7 +219,7 @@ Evaluation MUST follow this order (1 ソースファイルについて、ソー�
 
 No reordering is permitted.
 
-オペレータの集合と変異体が持つ属性は REQ-F-001 が定める。本仕様が加えるのは次の点である。
+オペレータの集合と変異体が持つ属性は REQ-F-001 が定める。本仕様は次の点を加える。
 
 - 1 つの適用箇所に置換候補が複数あるときは、候補ごとに別の変異体とする (R-110)。
 - 変異体の並びは行の昇順、同一行内では桁の昇順とし、決定的である (R-112)。
@@ -219,7 +227,8 @@ No reordering is permitted.
 
 R-107〜R-109 は、既存生成器の実装済みの振る舞いを固定したものである (index Section 7.1)。
 
-<!-- impl-note: The replacement candidates per operator are fixed by the existing generator (e.g. ">" -> ">=" / "<"); this specification does not enumerate them. -->
+<!-- impl-note: The replacement candidates per operator are fixed by the existing generator (e.g.
+">" -> ">=" / "<"); this specification does not enumerate them. -->
 
 ---
 

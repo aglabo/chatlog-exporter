@@ -21,8 +21,8 @@ created: "2026-10-07"
 
 ### 1.2 Scope
 
-This specification defines the **behavioral rules** and
-**classification semantics** of mutation testing harness.
+This specification covers mutation testing harness.
+It defines its **behavioral rules** and **classification semantics**.
 
 Implementation details are explicitly out of scope.
 
@@ -43,11 +43,11 @@ REQ-F-012 は 2 つのファイルに分かれる。モジュール名から対�
 
 ### 2.1 Classification Philosophy
 
-- **元ソースは読むだけ**: 監査はソースを書き換えない。書き込んでよいのは変異体と一時設定だけであり、実行後に元ソースが変わっていないことを機械的に確認する。
-- **変異体単位の失敗と監査単位の失敗を分ける**: 1 件の変異体の失敗は記録して続行する。監査そのものが成立しない失敗 (引数・許容リスト・ロック・ベースライン・drift) は非 0 終了として扱う。
-- **テストの検出と型検査の検出を混ぜない**: 型検査で落ちた変異体はテストが検出したものとして数えない。
-- **生存は悪ではない**: 既定ではレポートする道具として働き、切り分けを終えたモジュールだけを `--strict` でゲートにする。
-- **安全装置は後始末より前に置く**: 何かを削除・書き込みする前に、他の実行がそれを使っていないこと (ロック) を確定する。
+- 元ソースは読むだけ: 監査はソースを書き換えない。書き込んでよいのは変異体と一時設定だけであり、実行後に元ソースが変わっていないことを機械的に確認する。
+- 変異体単位の失敗と監査単位の失敗を分ける: 1 件の変異体の失敗は記録して続行する。監査そのものが成立しない失敗 (引数・許容リスト・ロック・ベースライン・drift) は非 0 終了として扱う。
+- テストの検出と型検査の検出を混ぜない: 型検査で落ちた変異体はテストが検出したものとして数えない。
+- 生存は悪ではない: 既定の動作はレポートする道具とし、切り分けを終えたモジュールだけを `--strict` でゲートにする。
+- 安全装置は後始末より前に置く: 何かを削除・書き込みする前に、他の実行がそれを使っていないこと (ロック) を確定する。
 
 ### 2.2 Design Assumptions
 
@@ -220,7 +220,7 @@ REQ-F-012 は 2 つのファイルに分かれる。モジュール名から対�
 > **Action**: To promote, run `/deckrd dr --add` with the DD context,
 > then update DD Status to `Promoted → DR-xx`.
 
-昇格の候補は DD-01 (実行順序。4 つの分割ファイルすべてに影響する) と DD-07 (古いエントリと `--strict`。要件の追記を伴う) である。判断は人が行う。
+昇格の候補は DD-01 (実行順序。4 つの分割ファイルすべてに影響する) と DD-07 (古いエントリと `--strict`。要件の追記を伴う)。判断は人が行う。
 
 ---
 
@@ -242,16 +242,16 @@ REQ-F-012 は 2 つのファイルに分かれる。モジュール名から対�
   - ログ・警告・診断は標準エラー出力に出す
   - 終了コードは、監査が成立したか、および `--strict` の条件を満たしたかを表す
 - Possible Outcomes:
-  - **正常終了 (0)**: 監査が成立し、既定では生存の有無によらない。`--strict` では未許容の生存・有効判定 0 件・古いエントリがいずれも無い
-  - **非 0 終了**: 次のいずれか
+  - 正常終了 (0): 監査が成立し、既定では生存の有無によらない。`--strict` では未許容の生存・有効判定 0 件・古いエントリがいずれも無い
+  - 非 0 終了: 次のいずれか
     - 引数・モジュール名の不正
     - 許容リストの読み込みエラー
     - ロックの取得失敗
     - ベースラインの失敗 (テスト失敗または 0 件)
     - drift の検出
     - `--strict` の条件違反
-  - **終了コード 130**: 中断 (SIGINT) された場合。そこまでの結果でレポートを出す
-  - **変異体ごとの判定**: killed / survived / timeout / error / compile-error の 5 種。これらは終了コードを直接は決めない (`--strict` の有効判定 0 件の条件を除く)
+  - 終了コード 130: 中断 (SIGINT) された場合。そこまでの結果でレポートを出す
+  - 変異体ごとの判定: killed / survived / timeout / error / compile-error の 5 種。これらは終了コードを直接は決めない (`--strict` の有効判定 0 件の条件を除く)
 
 ---
 
@@ -262,7 +262,7 @@ Rule ID format: R-NNN (sequential, stable)
 Rule IDs are referenced in Traceability and Edge Cases.
 -->
 
-以下は、分割ファイルをまたぐ**全体の実行順序**を定める。各ステップの内部規則は担当ファイルが定める。
+以下は、分割ファイルをまたぐ **全体の実行順序** を定める。各ステップの内部規則は担当ファイルが定める。
 Evaluation MUST follow this order:
 
 | Rule ID | Step | Condition                                         | Outcome                                                                                                                                                                                                                                                                                                          | 詳細                  |
@@ -292,7 +292,8 @@ No reordering is permitted.
 - R-007 で中止する場合も drift 検査 (R-011) を行う。ベースラインのテストが元ソースを書き換えていれば drift として報告する。
 - R-004 の後の処理 (掃除・ハッシュ記録・レポート出力) が失敗した場合は監査単位の失敗として非 0 で中止し、ロックは解放する (execution DD-14)。
 
-<!-- impl-note: CLI のエントリポイントは main(argv?: string[]): Promise<number>。Deno.exit は import.meta.main ブロックのみ。module.md の owns は scripts/testing/mutation/** のため、エントリポイントとそのテストは owns の外になる。impl で owns に追加するか判断する -->
+<!-- impl-note: CLI のエントリポイントは main(argv?: string[]): Promise<number>。Deno.exit は import.meta.main ブロックのみ。
+module.md の owns は scripts/testing/mutation/** のため、エントリポイントとそのテストは owns の外になる。impl で owns に追加するか判断する -->
 <!-- impl-note: 順序制御 (R-001〜R-013) は main が担い、runMutants は R-009 のみを担当する。baseline・lock・allowlist は呼び出し側 (main) が順序付ける -->
 
 ---
@@ -381,7 +382,7 @@ No reordering is permitted.
 
 > **Status**: [INCOMPLETE]
 
-要件 v1.0.0 の Open Questions 13 件は、仕様側の決定 (12 件) とユーザー決定 (1 件) によりすべて解消した。下表の #1 以降は、今回の仕様作成で新たに生じた未解決事項である。
+要件 v1.0.0 の Open Questions 13 件は、仕様側の決定 (12 件) とユーザー決定 (1 件) によりすべて解消した。下表の #1 以降は、今回の仕様作成で新たに生じた未解決事項を示す。
 
 ### 7.1 要件の Open Questions の解消状況
 
@@ -415,7 +416,8 @@ No reordering is permitted.
 | 6 | ロックファイルの書き込みは、REQ-NF-001 の「ハーネスが書き込んでよいのは変異体ファイルと一時 deno 設定のみ」を超える。要件の書き込み範囲にロックを加えるかを決める                       | REQ-NF-001, REQ-F-017, DR-09       | 要件と仕様の乖離。同時起動の拒否 (REQ-F-017) を満たすにはロックの書き込みが要る                                                                                                                                                                               |
 | 8 | (仕様決定) 監査全体にかかわる処理 (残骸掃除・ハッシュ取得・レポート出力) の失敗を非 0 で中止する (execution DD-14)。REQ-F-013 は非 0 の条件を限定列挙しているため、要件側への追記が要る | REQ-F-013                          | 要件と仕様の乖離                                                                                                                                                                                                                                              |
 
-> **要件への追記 (解消)**: #1 (`--strict` と古いエントリ)・#3 (中断時の終了コード 130)・#4 (`--timeout`)・#6 (ロックの書き込み)・#8 (監査全体の例外経路) は、requirements v1.1.0 で追記した (`cle-kju.17.9`)。あわせて REQ-F-004 を execution DD-12 (テストの失敗を確認できない非 0 は error) に揃えた。
+> **要件への追記 (解消)**: #1 (`--strict` と古いエントリ)・#3 (中断時の終了コード 130)・#4 (`--timeout`)・#6 (ロックの書き込み)・#8 (監査全体の例外経路) は、
+> requirements v1.1.0 で追記した (`cle-kju.17.9`)。あわせて REQ-F-004 を execution DD-12 (テストの失敗を確認できない非 0 は error) に揃えた。
 
 ---
 
