@@ -169,7 +169,7 @@ deno run ... --single-file
 ## デバッグ: 1 ファイルだけ処理する (`--file`)
 
 `--file <path>` を付けると、入力ディレクトリを走査せず指定した 1 ファイルだけを処理する。
-`--single-file` (AI へ 1 ファイルずつ渡す) とは別のオプションである。
+`--single-file` (AI へ 1 ファイルずつ渡す) とは別のオプション。
 
 ```bash
 deno run ... --file chatlogs/originalLogs/claude/2026/2026-04/xxxx.md
@@ -245,7 +245,12 @@ chatlogs/normalizeLogs/
 
 ## 関連スキル
 
-基本ワークフロー: `export-chatlogs` → `filter-chatlogs` → `normalize-chatlogs` → `filter-chatlogs` (2 回目) → `classify-chatlogs` → `set-frontmatter`
+基本ワークフロー:
+
+```text
+export-chatlogs → filter-chatlogs → normalize-chatlogs
+  → filter-chatlogs (2 回目) → classify-chatlogs → set-frontmatter
+```
 
 - `/export-chatlogs` — ChatLog のエクスポート
 - `/filter-chatlogs` — 低価値 ChatLog のフィルタリング (normalize-chatlogs の前工程 = 1 回目、後工程 = 2 回目)

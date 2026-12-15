@@ -214,7 +214,12 @@ llamaEndpoint: "http://avalon:8080/"
 
 ## 関連スキル
 
-基本ワークフロー: `export-chatlogs` → `filter-chatlogs` → `normalize-chatlogs` → `filter-chatlogs` (2 回目) → `classify-chatlogs` → `set-frontmatter`
+基本ワークフロー:
+
+```text
+export-chatlogs → filter-chatlogs → normalize-chatlogs
+  → filter-chatlogs (2 回目) → classify-chatlogs → set-frontmatter
+```
 
 - `/export-chatlogs` — ChatLog のエクスポート
 - `/normalize-chatlogs` — トピック別セグメントへの分割
