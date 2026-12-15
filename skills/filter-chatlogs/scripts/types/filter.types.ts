@@ -11,7 +11,7 @@ import type { ChatlogCache } from '../../../_cle-libs/classes/ChatlogCache.class
 // types
 import type { AiRunnerProvider } from '../../../_cle-libs/types/providers.types.ts';
 import type { CLEResult } from './cache.types.ts';
-import type { FilterDecision } from './filter-decision.const.types.ts';
+import type { FilterDecision, FilterGrade } from './filter-decision.const.types.ts';
 
 // ─────────────────────────────────────────────
 // 分類設定型
@@ -66,6 +66,8 @@ export type FilterParsedConfig = Partial<FilterConfig> & {
 /** Claude CLI が返すファイル単位の判定結果。 */
 export interface ClaudeResult {
   file: string;
+  /** 判定表のランク（A〜E）。decision はこのランクと対応していなければならない。 */
+  grade: FilterGrade;
   decision: FilterDecision;
   confidence: number;
   reason: string;
