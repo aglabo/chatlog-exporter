@@ -2,7 +2,6 @@
 aierror
 apiv
 aplys
-BASM
 blume
 conv
 CUCF
@@ -16,8 +15,6 @@ interruptible
 journalctl
 keyid
 kwargs
-LCLE
-LFES
 llama
 lmstudio
 LPDI
@@ -32,7 +29,6 @@ nonss
 OCTF
 ollama
 qwen
-RADV
 rcfile
 rootfs
 runai
