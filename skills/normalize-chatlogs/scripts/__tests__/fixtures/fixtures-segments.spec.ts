@@ -23,13 +23,13 @@ import { parse as parseYaml } from '@std/yaml';
 import { assertNull } from '../../../../_cle-libs/__tests__/helpers/assert.ts';
 
 // test helpers
+import type { DenoCommandLike } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   installCommandMock,
   makeClaudeJsonMock,
   makeFailMock,
   makeNotFoundMock,
 } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type { DenoCommandLike } from '../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import { findFixtureDirs } from '../../../../_cle-libs/__tests__/helpers/find-fixture-dirs.ts';
 // exists
 import { readTextFile } from '../../../../_cle-libs/libs/file-io/read-utils.ts';

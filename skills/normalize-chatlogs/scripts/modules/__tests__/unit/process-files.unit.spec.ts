@@ -24,6 +24,7 @@ import { GlobalConfig } from '../../../../../_cle-libs/classes/GlobalConfig.clas
 
 // ─── Helpers
 import { assertDirExist } from '../../../../../_cle-libs/__tests__/helpers/assert.ts';
+import type { CommandMockHandle } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import {
   installCommandMock,
   makeCountingMock,
@@ -31,7 +32,6 @@ import {
   makeSuccessMock,
   wrapClaudeJson,
 } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
-import type { CommandMockHandle } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import { findFiles } from '../../../../../_cle-libs/libs/file-ops/find-files.ts';
 import { logger } from '../../../../../_cle-libs/libs/io/logger.ts';
 import { normalizePath } from '../../../../../_cle-libs/libs/path-utils/path-utils.ts';
