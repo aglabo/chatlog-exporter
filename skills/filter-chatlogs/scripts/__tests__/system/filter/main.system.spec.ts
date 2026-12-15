@@ -14,11 +14,11 @@ import { main } from '../../../filter-chatlogs.ts';
 
 // ─── Helpers
 // mocks
-import { installCommandMock, makeCountingMock } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 import type { CommandMockHandle } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
+import { installCommandMock, makeCountingMock } from '../../../../../_cle-libs/__tests__/helpers/deno-command-mock.ts';
 // logger stub
-import { makeLoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
 import type { LoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
+import { makeLoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
 // classes
 import { ChatlogError } from '../../../../../_cle-libs/classes/ChatlogError.class.ts';
 import { GlobalConfig } from '../../../../../_cle-libs/classes/GlobalConfig.class.ts';

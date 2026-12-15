@@ -42,12 +42,12 @@ import { isPasteMarkerLine } from './strip-boundary.ts';
 // types
 import { FILTER_DECISIONS } from '../types/filter-decision.const.types.ts';
 import type { NoiseDiscardFile } from '../types/noise-filter.types.ts';
-import { ENTRY_CONTROL } from '../types/patterns.types.ts';
 import type {
   ConversationEntry,
   MatchEntry,
   NoiseConversationPattern,
 } from '../types/patterns.types.ts';
+import { ENTRY_CONTROL } from '../types/patterns.types.ts';
 
 // ─────────────────────────────────────────────
 // 個別判定ロジック

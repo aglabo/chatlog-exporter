@@ -14,8 +14,8 @@ import { main } from '../../../noise-filter-chatlogs.ts';
 
 // ─── Helpers
 // logger stub
-import { makeLoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
 import type { LoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
+import { makeLoggerStub } from '../../../../../_cle-libs/__tests__/helpers/logger-stub.ts';
 // classes
 import { GlobalConfig } from '../../../../../_cle-libs/classes/GlobalConfig.class.ts';
 // path utils
