@@ -60,7 +60,7 @@ copy_entry() {
   if [[ -n $force ]] || [[ -L $dest ]]; then
     rm -rf "$dest"
   fi
-  cp -r "$src" "$dest"
+  cp -R "$src" "$dest"
   echo "Copied: $dest"
 }
 
