@@ -24,7 +24,12 @@
 ## Releases
 releases/**
 
+## English documents (Japanese rules do not apply)
+README.md
+.github/SECURITY.md
+
 ## Chatlogs
 chatlogs/**
 **/fixtures/**
 aglabo.github.io/**
+

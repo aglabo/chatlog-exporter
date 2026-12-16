@@ -1,0 +1,52 @@
+# src: .github/dependabot.yml
+# @(#) : dependabot configuration
+#
+# Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
+#
+# This software is released under the MIT License.
+# https://opensource.org/licenses/MIT
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Tokyo
+
+    open-pull-requests-limit: 1
+
+    cooldown:
+      default-days: 7
+
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: "/"
+
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Asia/Tokyo
+
+    open-pull-requests-limit: 1
+
+    cooldown:
+      default-days: 7
+
+    groups:
+      npm-dependencies:
+        patterns:
+          - "*"
+
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"

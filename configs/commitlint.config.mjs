@@ -1,18 +1,17 @@
 // src: configs/commitlint.config.mjs
 // @(#) : commitlint basic configuration
 //
-// Copyright (c) 2026- atsushifx <http://github.com/atsushifx>
+// Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
 //
 // This software is released under the MIT License.
 // https://opensource.org/licenses/MIT
 
 // commit lint common configs
-export default {
+const BaseConfig = {
   extends: ['@commitlint/config-conventional'],
-
   parserPreset: {
     parserOpts: {
-      headerPattern: /^(?:(merge)\s+\(#(\d+)\):\s+)?(\w+)(?:\(([^)]+)\))?!?: (.+)$/,
+      headerPattern: /^(?:(merge)\s+\(#(\d+)\):\s+)?(\w*)(?:\(([^)]*)\))?!?: (.+)$/,
       headerCorrespondence: [
         'merge',
         'pr',
@@ -22,7 +21,6 @@ export default {
       ],
     },
   },
-
   rules: {
     'type-enum': [2, 'always', [
       // === Default conventional types ===
@@ -34,6 +32,7 @@ export default {
       'refactor', // Code change without fixing a bug or adding a feature
       'perf', // Performance improvement
       'ci', // CI/CD related change
+      'revert', // for revert commit
 
       // === Custom additions ===
       'config', // (custom) For configuration changes
@@ -47,3 +46,5 @@ export default {
     'header-max-length': [2, 'always', 76],
   },
 };
+
+export default BaseConfig;

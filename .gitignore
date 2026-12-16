@@ -54,7 +54,7 @@
 ## Project general directories, configs, scripts
 # config files
 !configs/
-!configs/**
+!configs/**/
 !configs/**/*.json
 !configs/**/*.yml
 !configs/**/*.yaml
@@ -66,13 +66,13 @@
 ## Scripts
 # runners (for pnpm scripts)
 !/runners
-!/runners/**
+!/runners/**/
 !/runners/**/*.sh
 !/runners/**/*.ts
 
 # scripts (develop environment, ...)
 !/scripts
-!/scripts/**
+!/scripts/**/
 !/scripts/**/*.sh
 !/scripts/**/*.ts
 
@@ -122,12 +122,13 @@
 !skills/**/*.ts
 !skills/**/*.dic
 !skills/**/*.txt
-!skills/**/*.jsonl
 
 # chatlog-exporter configs (source tree consumed by scripts/sync-skill-assets.sh)
 !/.config/
 !/.config/chatlog-exporter/
-!/.config/chatlog-exporter/**
+!/.config/chatlog-exporter/**/
+!/.config/chatlog-exporter/**/*.yaml
+!/.config/chatlog-exporter/**/*.dic
 
 
 # Documentation site: aglabo.github.io
