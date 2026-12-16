@@ -1,0 +1,33 @@
+# src: configs/betterleaks.toml
+# @(#) : betterleaks configuration
+#
+# Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
+#
+# This software is released under the MIT License.
+# https://opensource.org/licenses/MIT
+
+title = "BetterLeaks config"
+
+minVersion = "v8.25.0" #  gitleaks min version
+betterleaksMinVersion = "v1.0.0"
+
+# use betterleaks built-in rules (a config without rules detects nothing)
+[extend]
+useDefault = true
+
+# local chatlog data: untracked and never published
+[[allowlists]]
+description = "local chatlogs (not tracked, not published)"
+paths = ['''^chatlogs/''']
+
+# dummy userinfo used to test that endpoints with credentials are rejected
+[[allowlists]]
+description = "dummy credential URI in endpoint validation tests and tasks"
+targetRules = ["generic-credential-uri"]
+condition = "AND"
+regexTarget = "line"
+paths = [
+  '''^skills/_cle-libs/libs/ai/__tests__/unit/endpoint-utils\.unit\.spec\.ts$''',
+  '''^docs/\.deckrd/libs/ai-backend/tasks/tasks\.md$''',
+]
+regexes = ['''user:pass@host:8080''']
