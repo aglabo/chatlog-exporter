@@ -1,40 +1,36 @@
 ---
-title: "Claude Rule: コマンド実行"
-description: "slash command の引数はスキルにそのまま渡し、明示フラグを推測で変えない"
-version: 1.0.0
+title: "Claude Rule: Command Execution"
+description: "Pass slash command arguments to the skill as is; do not change explicit flags by guesswork"
+version: 1.0.1
 ---
 
-<!-- textlint-disable
-  ja-technical-writing/sentence-length,
-  ja-technical-writing/max-comma,
-  -->
+## Claude Rule: Command Execution
 
-## Claude Rule: コマンド実行
+## Principle: pass `/<command>` + arguments to the skill as is
 
-## 原則: `/<command>` + 引数はスキルにそのまま渡す
+On `/<command> <arguments>` (slash command):
 
-ユーザーが `/<command> <arguments>` 形式 (slash command) を入力した場合、
-**引数を解釈・改変せず、対応するスキルにそのまま渡して実行する。**
+- Launch the matching skill with the Skill tool.
+- **Pass the arguments uninterpreted and unaltered.** Process them as the skill body says.
+- **Do not substitute your own argument parsing, target selection, or command construction.**
+- **Follow parsing rules and execution steps in the skill body literally.**
 
-- `/<command>` は該当スキルを Skill ツールで起動し、引数はスキル本文の手順に従って処理させる
-- **引数解析・対象決定・実行コマンドの組み立てを自己流で代行しない**
-- **スキル本文に解析ルール・実行手順が定義されている場合、その手順に逐語的に従う**
+## Prohibited
 
-## 禁止事項
+- **Removing or changing command flags (`--dry-run`, etc.) based on later conversation or guesses**
+- **Splitting into a loop an argument pattern the skill says to run once**
+- Building the command from similar past patterns or first impressions.
+  Read the skill body closely instead
 
-- **コマンドに含まれるフラグ (`--dry-run` 等) を、後続の会話や推測で勝手に外す・変える**
-- **スキルが「1 回実行」を指示する引数パターンを、独自判断でループ実行に分解する**
-- スキル本文を精読せず、過去の類似パターンや第一印象で実行コマンドを組み立てる
+## When a flag and natural language conflict
 
-## フラグと自然言語が矛盾したとき
-
-元コマンドの明示フラグ (例: `--dry-run`) と、後続のユーザー発話 (例: 「本番実行」) が
-食い違う場合、**勝手にどちらかを優先して実行しない。** どちらを採用するかユーザーに確認する。
+Example: the command has `--dry-run`, and the user later says 「本番実行」 ("run for real").
+**Do not pick one and run it.** Ask the user which to use.
 
 ## Common Rationalizations
 
-| 言い訳                                      | 反論                                                             |
-| ------------------------------------------- | ---------------------------------------------------------------- |
-| 引数を自分で解析した方が速い                | スキル本文が唯一の正。自己流の解析は指示無視であり、誤実行を生む |
-| 過去に似たパターンをこう実行した            | 引数パターンごとに正しい実行方法は異なる。本文を毎回確認する     |
-| 「本番実行」と言われたので --dry-run は不要 | 明示フラグを会話で上書きしない。矛盾はユーザーに確認する         |
+| Excuse                                                     | Rebuttal                                                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Parsing the arguments myself is faster                     | The skill body is the only authority. Parsing your own way ignores instructions and causes wrong execution |
+| I ran a similar pattern this way before                    | The correct way to run differs per argument pattern. Check the body every time                             |
+| The user said "run for real", so `--dry-run` is not needed | Do not override an explicit flag from conversation. Ask the user about the conflict                        |
