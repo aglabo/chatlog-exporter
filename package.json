@@ -36,7 +36,7 @@
     "site:build": "pnpm --dir aglabo.github.io run docs:build"
   },
   "devDependencies": {
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/config-conventional": "^21.3.0",
     "remark-lint-emphasis-marker": "^4.0.1",
     "remark-lint-maximum-line-length": "^4.1.1",
     "remark-lint-no-duplicate-headings": "^4.0.1",
@@ -46,7 +46,7 @@
     "remark-lint-table-pipe-alignment": "^4.1.1",
     "remark-preset-lint-recommended": "^7.0.1"
   },
-  "packageManager": "pnpm@12.14.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=24",
     "pnpm": ">=12"
