@@ -17,7 +17,6 @@
     "jsr:@std/yaml@*": "1.3.0",
     "jsr:@std/yaml@^1.0.12": "1.3.0",
     "jsr:@std/yaml@^1.3.0": "1.3.0",
-    "npm:@commitlint/config-conventional@^21.2.4": "21.2.4",
     "npm:remark-lint-emphasis-marker@^4.0.1": "4.0.1",
     "npm:remark-lint-maximum-line-length@^4.1.1": "4.1.1",
     "npm:remark-lint-no-duplicate-headings@^4.0.1": "4.0.1",
@@ -939,7 +938,7 @@
     ],
     "packageJson": {
       "dependencies": [
-        "npm:@commitlint/config-conventional@^21.2.4",
+        "npm:@commitlint/config-conventional@^21.3.0",
         "npm:remark-lint-emphasis-marker@^4.0.1",
         "npm:remark-lint-maximum-line-length@^4.1.1",
         "npm:remark-lint-no-duplicate-headings@^4.0.1",
