@@ -17,6 +17,10 @@
 # File Pattern
 --pattern "*.spec.sh"
 
+# Shared helper (fixture functions used across spec files)
+--load-path "scripts/__tests__"
+--require spec_helper
+
 # Report format (detailed output for CI logs)
 --format documentation
 
