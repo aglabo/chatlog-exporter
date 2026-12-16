@@ -29,12 +29,13 @@ make_fixture_repo() {
 }
 
 ##
-# @description Create a throwaway git repository holding a runner that sources the real library
+# @description Create a throwaway git repository holding a runner and a copy of the real library
 #
-# The wrapper lives in `<repo>/runners/` and sources the checkout's actual
-# `init-vars.lib.sh` by absolute path, so `BASH_SOURCE[1]` resolves SCRIPT_ROOT
-# to the fixture repository rather than to the spec file. The library under test
-# is never copied: the real file is exercised so a regression cannot pass.
+# The wrapper lives in `<repo>/runners/`, so `BASH_SOURCE[1]` resolves SCRIPT_ROOT
+# to the fixture repository rather than to the spec file. `init-vars.lib.sh`
+# resolves PROJECT_ROOT from its own location, so the checkout's file is copied
+# into `<repo>/runners/libs/` at call time and the wrapper sources that copy.
+# The copy is taken on every call, so a regression in the real file cannot pass.
 #
 # The wrapper prints `SCRIPT_ROOT` and `PROJECT_ROOT` one per line.
 #
@@ -44,11 +45,12 @@ make_fixture_runner_repo() {
   local checkout_root="$1"
   local repo
   repo="$(mktemp -d)"
-  mkdir -p "${repo}/runners"
+  mkdir -p "${repo}/runners/libs"
+  cp "${checkout_root}/runners/libs/init-vars.lib.sh" "${repo}/runners/libs/"
   cat > "${repo}/runners/wrapper.sh" << EOF
 #!/usr/bin/env bash
 set -euo pipefail
-. "${checkout_root}/runners/libs/init-vars.lib.sh"
+. "${repo}/runners/libs/init-vars.lib.sh"
 echo "SCRIPT_ROOT=\${SCRIPT_ROOT}"
 echo "PROJECT_ROOT=\${PROJECT_ROOT}"
 EOF

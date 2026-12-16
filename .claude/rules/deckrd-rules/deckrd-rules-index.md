@@ -1,35 +1,49 @@
 ---
 title: "Deckrd Rules: Index"
-description: "Deckrd ルールの目次。本体は docs/.deckrd/rules/ にあり、必要なときに Read する"
-version: 2.2.0
+description: "Index of Deckrd rules. The bodies are in docs/.deckrd/rules/; Read them when needed"
+version: 2.3.1
 ---
 
 ## Deckrd Rules: Index
 
-Deckrd のルール本体は `docs/.deckrd/rules/` 配下にある。このファイルは目次であり、
-ルールの中身は含まない。
+This file is only an index.
+The rules are under `docs/.deckrd/rules/`.
 
-**下表の「読むタイミング」欄を見て、該当する作業を始める前に
-`docs/.deckrd/rules/<ファイル名>` から Read すること。**
-記憶や推測でルールを満たしたと見なしてはならない。
+**Before work, Read each file whose "When to read" matches.**
+Never rely on memory or guesswork.
 
-## ルール一覧
+## Rule list
 
-| ファイル名                           | 内容                                                                     | 読むタイミング                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `deckrd-rule-workflow.md`            | コマンド順序ゲート、セッション、ブランチ・コミット規約                   | 作業開始時（常に最初に読む）                                                |
-| `deckrd-rule-bdd-cycle.md`           | RGR サイクルの適用トリガー・免除条件・フェーズゲート、bdd-coder への委譲 | コードを書く・直す・動かす前                                                |
-| `deckrd-rule-coding-guidelines.md`   | ライブラリ優先・簡潔さ・関数型優先・fail-first・命名・共通定義の配置     | 実装コードを書く前                                                          |
-| `deckrd-rule-testing-guidelines.md`  | テストの階層と分類、テーブル駆動、テスト ID のスコープ宣言と機械検査     | テストコードを書く前、テスト ID を採番する前                                |
-| `deckrd-rule-runners.md`             | テスト・リントはプロジェクトのスクリプト経由で実行する                   | テスト／リント／フォーマットを実行する前                                    |
-| `deckrd-rule-document-model.md`      | 設計チェーン、ID 採番と重複検出、命名、module.md を含むディレクトリ配置  | ID を採番する・ドキュメントを新規作成する・モジュールのディレクトリを作る前 |
-| `deckrd-rule-document-versioning.md` | SemVer 採番と Change History の同期                                      | ドキュメントの version を上げる前                                           |
-| `deckrd-rule-second-opinion.md`      | codex への独立レビュー依頼のタイミングと指摘の扱い                       | フェーズ移行前、設計判断に決め手がないとき                                  |
+| File name                            | Content                                | When to read                               |
+| ------------------------------------ | -------------------------------------- | ------------------------------------------ |
+| `deckrd-rule-workflow.md`            | Command order, session, branch, commit | At work start, first                       |
+| `deckrd-rule-bdd-cycle.md`           | RGR cycle, delegation to bdd-coder     | Before writing, fixing, or running code    |
+| `deckrd-rule-coding-guidelines.md`   | Coding style                           | Before writing implementation code         |
+| `deckrd-rule-testing-guidelines.md`  | Test structure, test IDs               | Before writing tests or assigning test IDs |
+| `deckrd-rule-runners.md`             | Project scripts for tests and lint     | Before running tests, lint, or format      |
+| `deckrd-rule-document-model.md`      | IDs, naming, directories, dictionary   | Before assigning IDs                       |
+|                                      |                                        | Before creating documents or directories   |
+|                                      |                                        | Before editing a term dictionary           |
+| `deckrd-rule-document-versioning.md` | SemVer, Change History                 | Before bumping a document version          |
+| `deckrd-rule-second-opinion.md`      | Independent codex review               | Before a phase transition                  |
+|                                      |                                        | When a design decision is unclear          |
+
+## DR guideline
+
+Read the DR guideline before writing or reviewing a DR.
+Its path in the deckrd skill is:
+
+- `references/guidelines/decision-record-authoring.md`
+
+Use these commands:
+
+- Add DRs with `/deckrd dr --add`. The `dr-writer` agent follows the guideline.
+- Rewrite DRs with `/deckrd dr --refine`. The `dr-refiner` agent follows its section 7.
 
 ## Common Rationalizations
 
-| 言い訳                               | 反論                                                                   |
-| ------------------------------------ | ---------------------------------------------------------------------- |
-| ルール名から中身は察しがつく         | 目次は要約であり規範ではない。免除条件や手順は本体にしか書かれていない |
-| 毎回 Read するのは無駄               | 常時ロードをやめた分の余裕を、必要な 1 本を正確に読むことに使う        |
-| 前のセッションで読んだから覚えている | ルールは更新される。参照した内容が現行版である保証はない               |
+| Excuse                                         | Rebuttal                                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| I can guess the content from the rule name     | The index is a summary, not the norm. Exemptions and procedures are written only in the rule itself |
+| Reading it every time is wasteful              | Use the room saved by not always loading rules to read the one you need accurately                  |
+| I read it in a previous session, so I remember | Rules get updated. Nothing guarantees that what you read is the current version                     |

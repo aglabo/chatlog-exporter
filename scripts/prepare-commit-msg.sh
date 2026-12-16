@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# src: ./scripts/prepare-commit-msg.sh
-# @(#) : Prepare commit message using Codex CLI
+# src: scripts/prepare-commit-msg.sh
+# @(#) : Prepare commit message using an AI CLI (codex, claude, copilot, or opencode)
 #
-# Copyright (c) 2026- atsushifx <http://github.com/atsushifx>
+# Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
 #
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
-#
+
 # @file prepare-commit-msg.sh
-# @brief Prepare commit message using AI (Codex, Claude, or similar)
+# @brief Prepare commit message using AI (Codex, Claude, Copilot, or OpenCode)
 # @description
 #   Automatically generates Conventional Commits format messages by analyzing
 #   staged changes and recent commit history using AI.
@@ -31,7 +31,7 @@
 #   - Context-aware message generation
 #   - Dual output modes: stdout or file output
 #   - Skips if existing message detected (hook mode)
-#   - Safe failure: markers not found → error exit
+#   - Safe failure: markers not found -> error exit
 #
 # @example
 #   # Output to stdout (interactive)
@@ -68,6 +68,10 @@ readonly REPO_ROOT
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 
+_AGLA_LIB_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/libs"
+# shellcheck source=libs/args.lib.sh disable=SC1091
+. "${_AGLA_LIB_DIR}/args.lib.sh"
+
 # ============================================================================
 # Script Configuration
 # ============================================================================
@@ -77,11 +81,11 @@ readonly SCRIPT_DIR
 OUTPUT_FILE=""
 
 ##
-# @description AI model name for commit message generation (default: gpt-6-luna)
-DEFAULT_AI_MODEL="gpt-6-luna"
+# @description AI model name for commit message generation
+DEFAULT_AI_MODEL="opus"
 
-###
-# @description AI model name for commit message generation (default: gpt-6-luna)
+##
+# @description AI model name in use; overridden by --model (starts as DEFAULT_AI_MODEL)
 AI_MODEL="${DEFAULT_AI_MODEL}"
 
 ##
@@ -122,8 +126,9 @@ Arguments:
 
 Options:
   --output FILE, -o FILE      Write commit message to FILE instead of stdout
-  --model MODEL               AI model name (default: gpt-6-luna)
-                              Supported: gpt-*, o1-*, claude-*, haiku, sonnet, opus
+  --model MODEL               AI model name (default: ${DEFAULT_AI_MODEL})
+                              Supported: gpt-*, o1-*, claude-*, haiku, sonnet, opus, fable,
+                              copilot/<model>, <provider>/<model> (OpenCode)
   -h, --help                  Show this help message
 
 Examples:
@@ -144,59 +149,38 @@ EOF
 }
 
 ##
-# @description Parse command-line options and set configuration
+# @description Parse command-line arguments and set configuration
 # @arg $@ string Command-line arguments to parse
 # @option --output FILE|-o FILE Write commit message to FILE instead of stdout
-# @option --model MODEL Specify AI model name (default: gpt-6-luna)
-# @option -h|--help Display usage information
+# @option --model MODEL Specify AI model name
+# @option -h|--help Set OPTIONS[SHOW_HELP] (handled by the caller)
 # @arg $1 string When symlinked as a git hook: commit message file (used as output file)
 # @arg $2 string When symlinked as a git hook: message source (ignored)
 # @arg $3 string When symlinked as a git hook: commit SHA (ignored)
 # @example
-#   parse_options "$@"
-#   parse_options --model claude-sonnet-4-5 --output .git/COMMIT_EDITMSG
-#   parse_options .git/COMMIT_EDITMSG message   # git hook invocation
+#   _parse_args "$@"
+#   _parse_args --model claude-sonnet-4-5 --output .git/COMMIT_EDITMSG
+#   _parse_args .git/COMMIT_EDITMSG message   # git hook invocation
 # @exitcode 0 If parsing succeeds
 # @exitcode 1 If unknown option provided or required argument missing
 # @global OUTPUT_FILE
 # @global AI_MODEL
-parse_options() {
-  while [[ $# -gt 0 ]]; do
-    case $1 in
-      --output | -o)
-        if [[ -z ${2:-} ]]; then
-          echo "Error: --output requires an argument" >&2
-          exit 1
-        fi
-        OUTPUT_FILE="$2"
-        shift 2
-        ;;
-      --model)
-        if [[ -z ${2:-} ]]; then
-          echo "Error: --model requires an argument" >&2
-          exit 1
-        fi
-        AI_MODEL="$2"
-        shift 2
-        ;;
-      --help | -h)
-        display_help
-        exit 0
-        ;;
-      -*)
-        echo "Error: Unknown option: $1" >&2
-        exit 1
-        ;;
-      *)
-        # Git hook interface: $1 = commit message file, $2 = message source, $3 = SHA.
-        # Take the first positional as the output file, drop the remaining metadata.
-        if [[ -z $OUTPUT_FILE ]]; then
-          OUTPUT_FILE="$1"
-        fi
-        shift
-        ;;
-    esac
-  done
+_parse_args() {
+  args_init
+  args_value OUTPUT "" --output -o
+  args_value MODEL "$AI_MODEL" --model
+  # Git hook interface: $1 = commit message file, $2 = message source, $3 = SHA
+  args_positional HOOK_FILE HOOK_SOURCE HOOK_SHA
+  args_rest # extra arguments are ignored
+
+  if ! parse_args "$@"; then
+    echo "Error: ${ARGS_ERROR}" >&2
+    return 1
+  fi
+
+  # --output wins over the message file passed by git
+  OUTPUT_FILE="${OPTIONS[OUTPUT]:-${OPTIONS[HOOK_FILE]:-$OUTPUT_FILE}}"
+  AI_MODEL="${OPTIONS[MODEL]}"
 }
 
 ##
@@ -218,7 +202,7 @@ has_existing_message() {
   fi
 
   # Check for non-comment, non-empty lines
-  grep -vE '^\s*(#|$)' "$file" | grep -q '.'
+  grep -qvE '^\s*(#|$)' "$file"
 }
 
 ##
@@ -251,15 +235,16 @@ make_context_block() {
 #
 # **Supported Providers:**
 # - OpenAI (gpt-*, o1-*) -> codex exec -s read-only --color never --model <model>
-# - Anthropic (claude-*, haiku, sonnet, opus) -> claude -p --model <model>
-# - OpenCode (org/model) -> opencode run --model <model>
+# - Anthropic (claude-*, haiku, sonnet, opus, fable) -> claude -p --tools Read,Grep,Glob --strict-mcp-config --model <model>
+# - Copilot (copilot/model) -> copilot --model <model>
+# - OpenCode (provider/model) -> opencode run --model <model>
 #
 # **Safety Notes:**
 # - Uses array expansion, NOT eval (shell injection safe)
 # - All model names validated before array creation
 # - Unknown models exit with error
 #
-# @arg $1 string AI model name (default: gpt-6-luna)
+# @arg $1 string AI model name (default: ${DEFAULT_AI_MODEL})
 # @return 0 If model is supported and AI_COMMAND is set
 # @return 1 If model is unsupported
 # @global AI_COMMAND Array populated with (command arg1 arg2 ...)
@@ -363,12 +348,14 @@ generate_commit_message() {
 
   local full_output
 
-  full_output=$(echo "$diff_output" | "${AI_COMMAND[@]}")
+  full_output=$(echo "$diff_output" | "${AI_COMMAND[@]}") || return 1
+  # a CRLF reply would miss the $-anchored patterns and leak CR into the message
+  full_output=${full_output//$'\r'/}
 
   # Extract the commit message from AI response
   # Skip context output and extract only the message between markers
   local after_diff
-  if echo "$full_output" | grep -q "^===== END DIFF =====$"; then
+  if grep -q "^===== END DIFF =====$" <<< "$full_output"; then
     after_diff=$(echo "$full_output" | sed -n '/^===== END DIFF =====$/,$p' | sed '1d')
   else
     after_diff="$full_output"
@@ -379,19 +366,27 @@ generate_commit_message() {
   # Format 1: Try extracting from standard markers (traditional format)
   # Also handles backtick-wrapped markers: `=== commit header ===`
   # shellcheck disable=SC2016
-  if echo "$after_diff" | grep -qE '^`?=== commit header ===`?'; then
+  if grep -qE '^`?=== commit header ===`?' <<< "$after_diff"; then
     # shellcheck disable=SC2016
-    extracted_msg=$(echo "$after_diff" \
-      | sed -n '/^`\?=== commit header ===`\?/,/^`\?=== commit footer ===`\?/p' \
-      | sed '1d;$d')
+    local marked_block
+    marked_block=$(echo "$after_diff" \
+      | sed -n '/^`\?=== commit header ===`\?/,/^`\?=== commit footer ===`\?/p')
+    # without the footer the reply is truncated; keep the message empty
+    if [[ ${marked_block##*$'\n'} =~ ^\`?===\ commit\ footer\ === ]]; then
+      extracted_msg=$(sed '1d;$d' <<< "$marked_block")
+    fi
   fi
 
   # Format 2: If not found, try markdown code blocks (```text, ```yaml, or plain ```)
   # shellcheck disable=SC2016
-  if [[ -z $extracted_msg ]] && echo "$after_diff" | grep -qE '^```(text|yaml)?$'; then
-    extracted_msg=$(echo "$after_diff" \
-      | sed -nE '/^```(text|yaml)?$/,/^```$/p' \
-      | sed '1d;$d')
+  if [[ -z $extracted_msg ]] && grep -qE '^```(text|yaml)?$' <<< "$after_diff"; then
+    local fenced_block
+    fenced_block=$(echo "$after_diff" \
+      | sed -nE '/^```(text|yaml)?$/,/^```$/p')
+    # without the closing fence the reply is truncated; keep the message empty
+    if [[ ${fenced_block##*$'\n'} == '```' ]]; then
+      extracted_msg=$(sed '1d;$d' <<< "$fenced_block")
+    fi
   fi
 
   # If still not found, report error
@@ -438,7 +433,12 @@ if [[ ${BASH_SOURCE[0]} == "${0}" ]]; then
   cd "$REPO_ROOT"
 
   # Parse command-line options
-  parse_options "$@"
+  _parse_args "$@" || exit 1
+
+  if [[ ${OPTIONS[SHOW_HELP]} == true ]]; then
+    display_help
+    exit 0
+  fi
 
   # Check for existing message in Git buffer mode
   # Skip generation if commit message was previously generated
