@@ -65,6 +65,6 @@ jobs:
     needs: resolve-inputs
     permissions:
       contents: read
-    uses: aglabo/ci-platform/.github/workflows/ru-lint-documents.yml@v0.9.4
+    uses: aglabo/ci-platform/.github/workflows/ru-lint-documents.yml@v0.10.0
     with:
       commit-count: ${{ needs.resolve-inputs.outputs.commit-count }}
