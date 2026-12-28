@@ -46,7 +46,7 @@
     "remark-lint-table-pipe-alignment": "^4.1.1",
     "remark-preset-lint-recommended": "^7.0.1"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=24",
     "pnpm": ">=12"
