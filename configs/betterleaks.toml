@@ -1,0 +1,31 @@
+# src: configs/betterleaks.toml
+# @(#) : betterleaks configuration
+#
+# Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
+#
+# This software is released under the MIT License.
+# https://opensource.org/licenses/MIT
+
+title = "BetterLeaks config"
+
+minVersion = "2.0.0"
+
+# not tracked, not published: local chatlogs, git internals, code index
+# (top-level keys must precede the [extend] table)
+prefilter = '''
+matchesAny(attributes["path"], [`^(\./)?(chatlogs|\.git|\.cocoindex_code)/`])
+'''
+
+# dummy userinfo used to test that endpoints with credentials are rejected
+filter = '''
+finding["rule_id"] == "generic-credential-uri"
+&& matchesAny(attributes["path"], [
+  `^(\./)?skills/_cle-libs/libs/ai/__tests__/unit/endpoint-utils\.unit\.spec\.ts$`,
+  `^(\./)?docs/\.deckrd/libs/ai-backend/tasks/tasks\.md$`
+])
+&& containsAny(finding["line"], ["user:pass@host:8080"])
+'''
+
+# use betterleaks built-in rules (a config without rules detects nothing)
+[extend]
+useDefault = true
