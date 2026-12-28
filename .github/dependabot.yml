@@ -7,7 +7,9 @@
 # https://opensource.org/licenses/MIT
 
 version: 2
+
 updates:
+  # GitHub Actions: security updates only
   - package-ecosystem: github-actions
     directory: "/"
 
@@ -17,16 +19,16 @@ updates:
       time: "06:00"
       timezone: Asia/Tokyo
 
-    open-pull-requests-limit: 1
-
-    cooldown:
-      default-days: 7
+    # Version updates are managed by Renovate
+    open-pull-requests-limit: 0
 
     groups:
-      github-actions:
+      github-actions-security:
+        applies-to: security-updates
         patterns:
           - "*"
 
+  # npm: security updates only
   - package-ecosystem: npm
     directory: "/"
 
@@ -36,16 +38,10 @@ updates:
       time: "06:00"
       timezone: Asia/Tokyo
 
-    open-pull-requests-limit: 1
-
-    cooldown:
-      default-days: 7
+    # Version updates are managed by Renovate
+    open-pull-requests-limit: 0
 
     groups:
-      npm-dependencies:
-        patterns:
-          - "*"
-
       npm-security:
         applies-to: security-updates
         patterns:
