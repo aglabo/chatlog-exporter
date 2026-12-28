@@ -42,36 +42,20 @@ _parse_args() {
   fi
 }
 
+# Environment variables set by CI services: generic, GitHub Actions, GitLab CI, CircleCI,
+# Jenkins, Travis CI, Buildkite, Drone CI, Azure Pipelines
+readonly CI_ENV_VARS=(CI GITHUB_ACTIONS GITLAB_CI CIRCLECI JENKINS_HOME TRAVIS BUILDKITE DRONE TF_BUILD)
+
 ##
 # @description Detect if running in CI environment
-# @return 0 If CI environment detected
+# @return 0 If any variable of CI_ENV_VARS is set and not empty
 # @return 1 If not in CI environment
 is_ci_environment() {
-  [[ -n ${CI:-} ]] \
-    ||
-    # Generic CI
-    [[ -n ${GITHUB_ACTIONS:-} ]] \
-    ||
-    # GitHub Actions
-    [[ -n ${GITLAB_CI:-} ]] \
-    ||
-    # GitLab CI
-    [[ -n ${CIRCLECI:-} ]] \
-    ||
-    # CircleCI
-    [[ -n ${JENKINS_HOME:-} ]] \
-    ||
-    # Jenkins
-    [[ -n ${TRAVIS:-} ]] \
-    ||
-    # Travis CI
-    [[ -n ${BUILDKITE:-} ]] \
-    ||
-    # Buildkite
-    [[ -n ${DRONE:-} ]] \
-    ||
-    # Drone CI
-    [[ -n ${TF_BUILD:-} ]] # Azure Pipelines
+  local var
+  for var in "${CI_ENV_VARS[@]}"; do
+    [[ -z ${!var:-} ]] || return 0
+  done
+  return 1
 }
 
 ##
@@ -130,6 +114,30 @@ setup_lefthook() {
 }
 
 ##
+# @description Shallow-clone a repository into a directory
+# @arg $1 string Name used in the error message
+# @arg $2 string Repository URL
+# @arg $3 string Directory path where the repository is cloned
+# @stderr Error message, and a hint when the directory is left incomplete
+# @return 0 If the clone succeeded
+# @return 1 If the clone failed
+_clone_repo() {
+  local name="$1"
+  local url="$2"
+  local install_dir="$3"
+
+  if git clone --depth 1 "$url" "$install_dir" > /dev/null 2>&1; then
+    return 0
+  fi
+
+  echo "Error: $name installation failed" >&2
+  if [[ -d $install_dir ]]; then
+    echo "Hint: $install_dir already exists but is incomplete. Remove it and retry." >&2
+  fi
+  return 1
+}
+
+##
 # @description Check install state, then install shellspec to specified directory
 # @arg $1 string Directory path where shellspec will be installed
 # @return 0 If shellspec is already installed or was installed successfully
@@ -144,18 +152,11 @@ setup_shellspec() {
 
   echo "Installing shellspec to $install_dir..."
 
-  # Clone shellspec repository
-  if git clone --depth 1 https://github.com/shellspec/shellspec.git "$install_dir" > /dev/null 2>&1; then
-    echo "shellspec installed successfully to $install_dir"
-    echo "Add to PATH: export PATH=\"\$PWD/$install_dir:\$PATH\""
-    return 0
-  fi
+  _clone_repo shellspec https://github.com/shellspec/shellspec.git "$install_dir" || return 1
 
-  echo "Error: shellspec installation failed" >&2
-  if [[ -d $install_dir ]]; then
-    echo "Hint: $install_dir already exists but is incomplete. Remove it and retry." >&2
-  fi
-  return 1
+  echo "shellspec installed successfully to $install_dir"
+  echo "Add to PATH: export PATH=\"\$PWD/$install_dir:\$PATH\""
+  return 0
 }
 
 ##
@@ -168,27 +169,6 @@ is_agla_tool_installed() {
   local repo="$1"
   local tools_dir="$2"
   [[ -d "${tools_dir}/${repo}/bin" && -d "${tools_dir}/${repo}/node_modules/.bin" ]]
-}
-
-##
-# @description Clone an aglabo tool repository into the install directory
-# @arg $1 string Repository name (e.g. agla-dev-tools)
-# @arg $2 string Directory path where the repository is cloned
-# @return 0 If the clone succeeded
-# @return 1 If the clone failed
-_clone_agla_tool() {
-  local repo="$1"
-  local install_dir="$2"
-
-  if git clone --depth 1 "https://github.com/aglabo/${repo}.git" "$install_dir" > /dev/null 2>&1; then
-    return 0
-  fi
-
-  echo "Error: $repo installation failed" >&2
-  if [[ -d $install_dir ]]; then
-    echo "Hint: $install_dir already exists but is incomplete. Remove it and retry." >&2
-  fi
-  return 1
 }
 
 ##
@@ -213,7 +193,7 @@ setup_agla_tool() {
   mkdir -p "$tools_dir"
 
   if [[ ! -d "${install_dir}/bin" ]]; then
-    _clone_agla_tool "$repo" "$install_dir" || return 1
+    _clone_repo "$repo" "https://github.com/aglabo/${repo}.git" "$install_dir" || return 1
   fi
 
   # Install dependencies (tool wrappers require node_modules/.bin)
