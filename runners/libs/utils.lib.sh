@@ -7,125 +7,102 @@
 # This software is released under the MIT License.
 # https://opensource.org/licenses/MIT
 
-# Guard against double sourcing
-[[ -n ${_UTILS_LIB_SH:-} ]] && return 0
-readonly _UTILS_LIB_SH=1
+# Refuse to load before init-vars.lib.sh. Checked before the guard below, so that
+# sourcing again after init-vars.lib.sh still loads this file
+if [[ -z ${_AGLA_LIB_DIR:-} ]]; then
+  echo "Error: utils.lib.sh: source init-vars.lib.sh first" >&2
+  return 1
+fi
 
-# Exit code returned by runners when no config file is found (EX_CONFIG, the BSD configuration error code)
-# shellcheck disable=SC2034 # read by the runner scripts that source this file
+# Guard against double sourcing
+[[ -n ${_LIB_UTILS_LOADED:-} ]] && return 0
+readonly _LIB_UTILS_LOADED=1
+
+# normalize_path()
+# shellcheck source=runners/libs/path.lib.sh disable=SC1091 # path.lib.sh is in the same directory as this file
+. "${_AGLA_LIB_DIR}/path.lib.sh"
+
+# Exit code for a config file that is not found (EX_CONFIG, the BSD configuration error code)
 readonly EXIT_CONFIG_NOT_FOUND=78
 
-# Directory under the user config directory holding the user-shared config repository
-readonly GLOBAL_CONFIGS_DIRNAME='global-configs'
+#
+# @description Print the first path that is an existing file. Each path is passed through
+#              normalize_path(). The mode decides what happens to a rejected path, such as
+#              an empty one: "skip" goes on to the next path without a message, "strict"
+#              stops with the message of normalize_path(). In both modes a path whose leading
+#              ${NAME} is unset or unusable is skipped.
+#              The caller decides what to do when no file is found
+# @arg $1 string Mode: skip or strict
+# @arg $@ string Config file paths in lookup order; relative paths are relative to PROJECT_ROOT.
+#                A path may start with ${NAME}, such as ${XDG_CONFIG_HOME} or ${HOME}
+# @stdout Normalized path of the first existing file; an empty string when there is none;
+#         nothing on error
+# @stderr "Error: invalid mode: <mode>" when the mode is unknown
+# @stderr The message of normalize_path() for a rejected path in strict mode
+# @exitcode 0 File found
+# @exitcode 1 Unknown mode, or a rejected path in strict mode
+# @exitcode 78 (EXIT_CONFIG_NOT_FOUND) No file found
+#
+resolve_configs() {
+  local __mode="${1-}" __candidate __path
 
-#
-# @description List the global (user-shared) config directory candidates in lookup order:
-#              ${XDG_CONFIG_HOME}/global-configs when XDG_CONFIG_HOME is set,
-#              then ${HOME}/.config/global-configs when HOME is set
-# @stdout Candidate directories, one per line; nothing when neither variable is set
-# @exitcode 0 Always
-#
-_global_configdir_candidates() {
-  if [[ -n ${XDG_CONFIG_HOME:-} ]]; then
-    echo "${XDG_CONFIG_HOME}/${GLOBAL_CONFIGS_DIRNAME}"
-  fi
-  if [[ -n ${HOME:-} ]]; then
-    echo "${HOME}/.config/${GLOBAL_CONFIGS_DIRNAME}"
-  fi
-}
+  case $__mode in
+    skip | strict) shift ;;
+    *)
+      echo "Error: invalid mode: ${__mode}" >&2
+      return 1
+      ;;
+  esac
 
-#
-# @description Resolve the global (user-shared) config directory.
-#              Use ${XDG_CONFIG_HOME}/global-configs when it exists,
-#              otherwise fall back to ${HOME}/.config/global-configs when it exists
-# @stdout Path to the config directory; nothing when no directory exists
-# @exitcode 0 Config directory found
-# @exitcode 1 Config directory not found
-#
-resolve_global_configdir() {
-  local __candidate __found=''
-
-  # Read every candidate (no early return) so the producer never hits a closed pipe (EPIPE)
-  while IFS= read -r __candidate; do
-    if [[ -z $__found && -d $__candidate ]]; then
-      __found=$__candidate
+  for __candidate in "$@"; do
+    # A candidate built on a variable that is not available does not apply here
+    _path_resolve_environ "$__candidate" > /dev/null || continue
+    if [[ $__mode == strict ]]; then
+      __path="$(normalize_path "$__candidate")" || return 1
+    else
+      __path="$(normalize_path "$__candidate" 2> /dev/null)" || continue
     fi
-  done < <(_global_configdir_candidates)
-
-  [[ -n $__found ]] || return 1
-  echo "$__found"
-}
-
-#
-# @description Resolve a tool config file.
-#              Use the local config file in the project when it exists,
-#              otherwise use the file under the first global config directory candidate holding it.
-#              Prints nothing when no file is found
-# @arg $1 string Config file path relative to the global config directory
-# @arg $2 string Local config file path relative to PROJECT_ROOT
-# @stdout Path to the config file; nothing when no file is found
-# @exitcode 0 Config file found
-# @exitcode 1 No global config directory exists (and no local config)
-# @exitcode 2 Global config directories exist but none holds the config file
-#
-resolve_config_file() {
-  local __global_relpath="$1"
-  local __local_config="${PROJECT_ROOT}/$2"
-  local __candidate
-  local __status=1
-  local __found=''
-
-  if [[ -f $__local_config ]]; then
-    echo "$__local_config"
-    return 0
-  fi
-
-  # Read every candidate (no early return) so the producer never hits a closed pipe (EPIPE)
-  while IFS= read -r __candidate; do
-    [[ -z $__found ]] || continue
-    [[ -d $__candidate ]] || continue
-    if [[ -f "${__candidate}/${__global_relpath}" ]]; then
-      __found="${__candidate}/${__global_relpath}"
-      continue
+    if [[ -f $__path ]]; then
+      echo "$__path"
+      return 0
     fi
-    __status=2
-  done < <(_global_configdir_candidates)
-
-  if [[ -n $__found ]]; then
-    echo "$__found"
-    return 0
-  fi
-  return "$__status"
+  done
+  echo ''
+  return "$EXIT_CONFIG_NOT_FOUND"
 }
 
 #
-# @description Format the not-found message for a config file resolved by resolve_config_file().
-#              Lists the local config path and, depending on the status, the global config file
-#              candidates or the global-configs directory candidates
-# @arg $1 int Exit status of resolve_config_file (1: no global config directory, 2: directories lack the file)
-# @arg $2 string Config file path relative to the global config directory
-# @arg $3 string Local config file path relative to PROJECT_ROOT
-# @stdout The not-found message
-# @exitcode 0 Always
+# @description Report a failure of resolve_configs() and pass its status on. A runner calls it
+#              as: resolve_configs ... || report_config_error $? <name> || return
+# @arg $1 number Status of resolve_configs()
+# @arg $2 string Config file name shown when no file was found
+# @stderr "Error: config file not found: <name>" when the status is 78
+# @exitcode $1 Always
 #
-format_config_not_found() {
-  local __status="$1"
-  local __global_relpath="$2"
-  local __local_config="${PROJECT_ROOT:-}/$3"
-  local __candidates=''
-  local __candidate
-  local __global_desc
+report_config_error() {
+  [[ $1 != "$EXIT_CONFIG_NOT_FOUND" ]] || echo "Error: config file not found: $2" >&2
+  return "$1"
+}
 
-  while IFS= read -r __candidate; do
-    [[ $__status == 1 ]] || __candidate="${__candidate}/${__global_relpath}"
-    __candidates="${__candidates:+${__candidates}, }${__candidate}"
-  done < <(_global_configdir_candidates)
-
-  if [[ $__status == 1 ]]; then
-    __global_desc="no global-configs directory${__candidates:+: ${__candidates}}"
-  else
-    __global_desc="${__candidates:-no global-configs directory}"
-  fi
-
-  echo "config file not found: ${__local_config} (local), ${__global_desc} (global)"
+#
+# @description Print the config file of a runner: the checked-in one in configs/ or the project root,
+#              else the global one. A runner calls it as:
+#              configFile="$(resolve_runner_config <name>)" || return
+# @arg $1 string Config file name, such as ghalint.yaml
+# @stdout Normalized path of the first existing file; an empty string when there is none;
+#         nothing on error
+# @stderr "Error: config file not found: <name>" when there is no file
+# @stderr The message of normalize_path() for a rejected path
+# @exitcode 0 File found
+# @exitcode 1 A rejected path
+# @exitcode 78 (EXIT_CONFIG_NOT_FOUND) No file found
+#
+resolve_runner_config() {
+  local __name="$1"
+  # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
+  resolve_configs strict \
+    "configs/${__name}" \
+    "$__name" \
+    '${XDG_CONFIG_HOME}/global-configs/'"$__name" \
+    '${HOME}/.config/global-configs/'"$__name" || report_config_error $? "$__name"
 }

@@ -146,7 +146,7 @@ APLYS_LIBS="$APLYS_ROOT/_libs"
 
 issueに
 
-aplyss/aplys
+aplys/aplys
 
 の仕様がほぼ書かれていない。
 

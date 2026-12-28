@@ -12,22 +12,17 @@
 set -euo pipefail
 
 # Initialize variables and change to the project root directory
+# shellcheck source=runners/libs/init-vars.lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/libs/init-vars.lib.sh"
 cd "${SCRIPT_ROOT}/.."
 
 # load utility library
 # shellcheck source=runners/libs/utils.lib.sh
-. "${SCRIPT_ROOT}/libs/utils.lib.sh"
+. "${_AGLA_LIB_DIR}/utils.lib.sh"
 
 # load argument parser library
 # shellcheck source=runners/libs/args.lib.sh
-. "${SCRIPT_ROOT}/libs/args.lib.sh"
-
-# Config file path relative to the global config directory
-readonly CONFIG_GLOBAL_RELPATH='shellcheckrc'
-
-# Config file path relative to PROJECT_ROOT
-readonly CONFIG_LOCAL_RELPATH='configs/shellcheckrc'
+. "${_AGLA_LIB_DIR}/args.lib.sh"
 
 # @description Print the usage to stderr
 _usage() {
@@ -56,10 +51,9 @@ _parse_args() {
 #              The rc file is taken from --rcfile, then $SHELLCHECKRC, then the checked-in config,
 #              then the global config
 # @arg $@ string Options (--rcfile|-r <file>) and paths to check
-# @stderr "Error: <not-found message>" when no rc file is found
 # @exitcode 0 All checks passed, or no .sh files found
-# @exitcode 1 Lint error or invalid option
-# @exitcode 78 (EXIT_CONFIG_NOT_FOUND) Config file not found
+# @exitcode 1 Lint error, invalid option or a rejected config path
+# @exitcode 78 No config file
 main() {
   _parse_args "$@" || return 1
   if [[ ${OPTIONS[SHOW_HELP]} == true ]]; then
@@ -89,15 +83,12 @@ main() {
     return 0
   fi
   if [[ -z $rcfile ]]; then
-    local status=0
-    rcfile="$(resolve_config_file "$CONFIG_GLOBAL_RELPATH" "$CONFIG_LOCAL_RELPATH")" || status=$?
-    if [[ $status -ne 0 ]]; then
-      echo "Error: $(format_config_not_found "$status" "$CONFIG_GLOBAL_RELPATH" "$CONFIG_LOCAL_RELPATH")" >&2
-      return "$EXIT_CONFIG_NOT_FOUND"
-    fi
+    rcfile="$(resolve_runner_config shellcheckrc)" || return
   fi
-  (shellcheck --rcfile="$rcfile" "${files[@]}")
+  shellcheck --rcfile="$rcfile" "${files[@]}"
 }
+
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   main "$@"
+  exit $?
 fi

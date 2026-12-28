@@ -36,16 +36,16 @@ jobs:
     name: Actionlint
     permissions:
       contents: read
-    uses: aglabo/ci-platform/.github/workflows/ru-qa-actionlint.yml@v0.9.4
+    uses: aglabo/ci-platform/.github/workflows/ru-qa-actionlint.yml@v0.10.0
 
   ghalint:
     name: Ghalint
     permissions:
       contents: read
-    uses: aglabo/ci-platform/.github/workflows/ru-qa-ghalint.yml@v0.9.4
+    uses: aglabo/ci-platform/.github/workflows/ru-qa-ghalint.yml@v0.10.0
 
   actions-lock:
     name: Actions Lock
     permissions:
       contents: read
-    uses: aglabo/ci-platform/.github/workflows/ru-qa-actions-lock.yml@v0.9.4
+    uses: aglabo/ci-platform/.github/workflows/ru-qa-actions-lock.yml@v0.10.0

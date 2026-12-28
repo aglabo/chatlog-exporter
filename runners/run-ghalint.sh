@@ -17,17 +17,11 @@ set -euo pipefail
 
 # load utility library
 # shellcheck source=runners/libs/utils.lib.sh
-. "${SCRIPT_ROOT}/libs/utils.lib.sh"
+. "${_AGLA_LIB_DIR}/utils.lib.sh"
 
 # load argument parser library
 # shellcheck source=runners/libs/args.lib.sh
-. "${SCRIPT_ROOT}/libs/args.lib.sh"
-
-# Config file path relative to the global config directory
-readonly CONFIG_GLOBAL_RELPATH='ghalint.yaml'
-
-# Config file path relative to PROJECT_ROOT
-readonly CONFIG_LOCAL_RELPATH='configs/ghalint.yaml'
+. "${_AGLA_LIB_DIR}/args.lib.sh"
 
 # @description Parse arguments: the subcommand, then arguments passed through to ghalint
 # @arg $@ Command line arguments
@@ -55,19 +49,14 @@ _parse_args() {
 #              or with the global config when the checked-in one is absent
 # @arg $1 string Subcommand: run (workflows) or act (actions)
 # @arg $@ string Remaining arguments forwarded to ghalint
-# @stderr Usage on an invalid subcommand; "Error: <not-found message>" when no config file is found
 # @exitcode 0 All checks passed
-# @exitcode 1 Lint error or invalid subcommand
-# @exitcode 78 (EXIT_CONFIG_NOT_FOUND) Config file not found
+# @exitcode 1 Lint error, invalid subcommand or a rejected config path
+# @exitcode 78 No config file
 main() {
   _parse_args "$@" || return 1
 
-  local configFile status=0
-  configFile="$(resolve_config_file "$CONFIG_GLOBAL_RELPATH" "$CONFIG_LOCAL_RELPATH")" || status=$?
-  if [[ $status -ne 0 ]]; then
-    echo "Error: $(format_config_not_found "$status" "$CONFIG_GLOBAL_RELPATH" "$CONFIG_LOCAL_RELPATH")" >&2
-    return "$EXIT_CONFIG_NOT_FOUND"
-  fi
+  local configFile
+  configFile="$(resolve_runner_config ghalint.yaml)" || return
 
   ghalint "${OPTIONS[SUBCOMMAND]}" --config "$configFile" "${ARGS_REST[@]+"${ARGS_REST[@]}"}"
 }

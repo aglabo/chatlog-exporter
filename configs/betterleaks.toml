@@ -8,26 +8,24 @@
 
 title = "BetterLeaks config"
 
-minVersion = "v8.25.0" #  gitleaks min version
-betterleaksMinVersion = "v1.0.0"
+minVersion = "2.0.0"
+
+# not tracked, not published: local chatlogs, git internals, code index
+# (top-level keys must precede the [extend] table)
+prefilter = '''
+matchesAny(attributes["path"], [`^(\./)?(chatlogs|\.git|\.cocoindex_code)/`])
+'''
+
+# dummy userinfo used to test that endpoints with credentials are rejected
+filter = '''
+finding["rule_id"] == "generic-credential-uri"
+&& matchesAny(attributes["path"], [
+  `^(\./)?skills/_cle-libs/libs/ai/__tests__/unit/endpoint-utils\.unit\.spec\.ts$`,
+  `^(\./)?docs/\.deckrd/libs/ai-backend/tasks/tasks\.md$`
+])
+&& containsAny(finding["line"], ["user:pass@host:8080"])
+'''
 
 # use betterleaks built-in rules (a config without rules detects nothing)
 [extend]
 useDefault = true
-
-# local chatlog data: untracked and never published
-[[allowlists]]
-description = "local chatlogs (not tracked, not published)"
-paths = ['''^chatlogs/''']
-
-# dummy userinfo used to test that endpoints with credentials are rejected
-[[allowlists]]
-description = "dummy credential URI in endpoint validation tests and tasks"
-targetRules = ["generic-credential-uri"]
-condition = "AND"
-regexTarget = "line"
-paths = [
-  '''^skills/_cle-libs/libs/ai/__tests__/unit/endpoint-utils\.unit\.spec\.ts$''',
-  '''^docs/\.deckrd/libs/ai-backend/tasks/tasks\.md$''',
-]
-regexes = ['''user:pass@host:8080''']

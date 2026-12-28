@@ -22,10 +22,10 @@
     "docs:build": "pnpm exec blume build"
   },
   "devDependencies": {
-    "blume": "~2.3.0",
+    "blume": "~2.3.2",
     "esbuild": "^0.28.2"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=24",
     "pnpm": ">=12"

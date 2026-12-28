@@ -12,10 +12,10 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034 # OPTIONS, OPTIONS_SET, ARGS_REST and ARGS_ERROR are consumed by callers
 
-if [[ -n ${_ARGS_LIB_LOADED:-} ]]; then
+if [[ -n ${_LIB_ARGS_LOADED:-} ]]; then
   return 0
 fi
-readonly _ARGS_LIB_LOADED=1
+readonly _LIB_ARGS_LOADED=1
 
 # args_init - Reset all declarations and parse results
 #
